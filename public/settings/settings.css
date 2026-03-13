@@ -1,0 +1,288 @@
+/* ================= BASE ================= */
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: #f8fafc;
+  overflow-x: hidden;
+}
+
+.mono { font-family: 'JetBrains Mono', monospace; }
+.hidden { display: none; }
+
+.custom-scroll::-webkit-scrollbar { width: 6px; }
+.custom-scroll::-webkit-scrollbar-track { background: transparent; }
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: #e2e8f0;
+  border-radius: 10px;
+}
+
+/* ============== SIDEBAR WIDTHS ============== */
+.sidebar-expanded { width: 260px; }
+.sidebar-collapsed { width: 80px; }
+
+/* ✅ Keep sidebar from shrinking in flex layouts */
+#sidebar { flex: 0 0 auto; }
+
+/* ✅ In flex layouts, allow main/content to shrink properly (prevents overlap) */
+main { min-width: 0; }
+
+/* ============== MODAL ============== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.modal-box {
+  background: #fff;
+  padding: 24px;
+  border-radius: 12px;
+  width: min(92vw, 420px);
+  max-height: 90vh;
+  overflow: auto;
+  text-align: center;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  animation: pop 0.2s ease-in-out;
+}
+
+@keyframes pop {
+  from { transform: scale(0.95); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+.modal-actions {
+  margin-top: 20px;
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.btn-cancel,
+.btn-danger {
+  border: none;
+  padding: 10px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  min-height: 44px;
+}
+
+.btn-cancel { background: #ddd; }
+.btn-danger { background: #e63946; color: #fff; }
+
+/* ============== RESPONSIVE SIDEBAR ============== */
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .sidebar-expanded { width: 240px; }
+  .sidebar-collapsed { width: 72px; }
+}
+
+/* ================= MOBILE (CLEAN + FIXED) ================= */
+@media (max-width: 768px) {
+  :root { --sb-rail: 72px; }
+
+  /* ✅ Sidebar is fixed on mobile */
+  #sidebar {
+    position: fixed !important;
+    left: 0;
+    top: 0;
+    height: 100vh;
+    z-index: 1100;
+  }
+
+  /* ✅ When expanded → full screen overlay */
+  #sidebar.sidebar-expanded {
+    width: 100vw !important;
+  }
+
+  /* ✅ When collapsed → visible rail */
+  #sidebar.sidebar-collapsed {
+    width: var(--sb-rail) !important;
+    overflow: hidden;
+  }
+
+  /* ✅ Reserve space for rail so content never goes under */
+  body.has-collapsed-sidebar main {
+    margin-left: var(--sb-rail) !important;
+  }
+
+  /* ✅ When overlay open, remove offset + stop background scroll */
+  body.sidebar-open { overflow: hidden; }
+  body.sidebar-open main {
+    margin-left: 0 !important;
+  }
+
+  /* ✅ Hide text only when collapsed */
+  #sidebar.sidebar-collapsed .sidebar-text {
+    display: none !important;
+  }
+
+  /* ✅ Center icons when collapsed */
+  #sidebar.sidebar-collapsed nav a,
+  #sidebar.sidebar-collapsed button {
+    justify-content: center;
+  }
+
+  /* Bigger text on mobile */
+  .sidebar-text { font-size: 1.1rem !important; }
+
+  #sidebar button {
+    padding: 1rem;
+    min-height: 44px;
+  }
+
+  .modal-actions {
+    justify-content: stretch;
+  }
+
+  .modal-actions .btn-cancel,
+  .modal-actions .btn-danger {
+    flex: 1 1 auto;
+  }
+}
+
+/* Very small phones */
+@media (max-width: 420px) {
+  .modal-box {
+    padding: 18px;
+    width: 94vw;
+  }
+
+  .btn-cancel,
+  .btn-danger {
+    padding: 12px 14px;
+  }
+}
+/* ================= SETTINGS PAGE MOBILE TUNING ================= */
+@media (max-width: 768px) {
+  /* page padding */
+  #view-settings {
+    padding: 16px !important;
+  }
+
+  /* top title */
+  #view-settings > header h1 {
+    font-size: 20px !important; /* smaller "Settings" */
+    line-height: 1.2 !important;
+  }
+  #view-settings > header p {
+    font-size: 12px !important;
+  }
+
+  /* section header (Role/Staff/Student/Academic) */
+  .settings-section-header {
+    padding: 14px 14px !important;
+    gap: 10px !important;
+  }
+
+  .settings-section-header h2 {
+    font-size: 10px !important;
+    letter-spacing: 0.08em !important;
+  }
+
+  /* action buttons (Add Role/Add Staff/Add New) */
+  .settings-action-btn {
+    padding: 6px 10px !important;
+    font-size: 10px !important;
+    border-radius: 10px !important;
+    gap: 6px !important;
+    white-space: nowrap !important;
+  }
+
+  .settings-action-btn i,
+  .settings-action-btn svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  /* tables: reduce heavy padding so it fits */
+  #view-settings table th,
+  #view-settings table td {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+
+  #view-settings table thead th {
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+    font-size: 9px !important;
+  }
+
+  #view-settings table tbody td {
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+    font-size: 12px !important;
+  }
+
+  /* pagination: wrap + smaller buttons */
+  #academic-page-numbers {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 6px !important;
+  }
+
+  #academic-page-numbers button {
+    padding: 6px 10px !important;
+    font-size: 11px !important;
+    border-radius: 10px !important;
+  }
+
+  #academic-prev,
+  #academic-next {
+    padding: 6px 10px !important;
+    font-size: 11px !important;
+    border-radius: 10px !important;
+  }
+
+  /* make "Rows per page" area wrap instead of overflow */
+  #academic-page-size {
+    padding: 6px 10px !important;
+  }
+
+  /* info text can force overflow on very small screens */
+  #academic-page-info {
+    white-space: nowrap !important;
+  }
+}
+
+/* extra tight phones */
+@media (max-width: 420px) {
+  /* hide the long "Showing 1-5 of 999" to save space */
+  #academic-page-info {
+    display: none !important;
+  }
+
+  /* slightly tighter table padding */
+  #view-settings table th,
+  #view-settings table td {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+}
+/* ================= Always keep modals above sidebar ================= */
+#sidebar { z-index: 50 !important; }
+
+
+/* Tailwind modal overlays in this page */
+#staff-modal,
+#staff-error-modal,
+#staff-confirm-modal,
+#staff-success-modal,
+#restore-student-modal,
+#academic-modal,
+#academic-confirm-modal,
+#academic-error-modal,
+#role-modal,
+#role-error-modal,
+#role-success-modal,
+#role-delete-modal,
+#email-verified-modal,
+.modal-overlay {
+  z-index: 9990 !important;
+}

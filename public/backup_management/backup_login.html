@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Backup Management Login</title>
+
+<link rel="stylesheet" href="backup_login.css">
+
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <div class="login-card">
+
+        <h1>Backup Management</h1>
+        <p>Authorized access only</p>
+
+        <form id="backupLoginForm">
+
+            <div class="input-group">
+                <label>ID</label>
+                <input type="text" id="id" required>
+            </div>
+
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="password" required>
+            </div>
+
+            <button type="submit">Login</button>
+
+         
+
+            <p id="message"></p>
+
+        </form>
+
+    </div>
+
+</div>
+
+<!-- global user/mock helper -->
+<script src="/log_user.js"></script>
+<script src="backup_login.js"></script>
+
+</body>
+</html>

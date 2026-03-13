@@ -1,0 +1,393 @@
+/* ===========================
+   BASE
+   =========================== */
+html, body {
+  height: 100%;
+}
+
+/* ✅ allow modal-open to control overflow */
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: #f8fafc;
+  overflow: hidden;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+.mono { font-family: 'JetBrains Mono', monospace; }
+.hidden { display: none; }
+
+.custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+.custom-scroll::-webkit-scrollbar-track { background: transparent; }
+.custom-scroll::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+
+/* ===========================
+   SIDEBAR WIDTH
+   =========================== */
+.sidebar-expanded { width: 260px; }
+.sidebar-collapsed { width: 80px; }
+
+/* ✅ Sidebar stays fixed height and does not move when main scrolls */
+#sidebar {
+  height: 100vh;
+  overflow: hidden;
+  position: sticky;
+  top: 0;
+}
+
+/* ===========================
+   MAIN SCROLL AREA
+   =========================== */
+.main-scroll {
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* ===========================
+   HEADER BUTTON FIX (NO OVERFLOW)
+   =========================== */
+#tab-students header > div:last-child{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  align-items: center;
+  max-width: 100%;
+}
+
+#tab-students header > div:last-child button{
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+/* ===========================
+   ✅ TABLE RESPONSIVE + HORIZONTAL SCROLL
+   =========================== */
+.students-table-wrap{
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.students-table{
+  width: 100%;
+  min-width: 860px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.students-table thead th{
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #f8fafc;
+}
+
+/* ===========================
+   ✅ PAYMENT MODAL: BACKDROP FIXED, PANEL SCROLLS
+   =========================== */
+.payment-modal-panel {
+  width: 100%;
+  max-width: 1200px;
+  max-height: 92vh;
+}
+
+.payment-modal-scroll {
+  max-height: 92vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* optional: nicer scrollbar */
+.payment-modal-scroll::-webkit-scrollbar { width: 8px; }
+.payment-modal-scroll::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 999px; }
+.payment-modal-scroll::-webkit-scrollbar-track { background: transparent; }
+
+/* avoid double scroll on small */
+.receipt-preview-card { height: auto; overflow: visible; }
+
+@media (min-width: 1024px) {
+  .receipt-preview-card { max-height: 100%; overflow: auto; }
+}
+
+@media (max-width: 640px) {
+  .payment-modal-panel { max-height: 96vh; }
+  .payment-modal-scroll { max-height: 96vh; }
+}
+
+/* ===========================
+   ✅ PAGINATION RESPONSIVE HELPERS
+   =========================== */
+#pagination-wrap { 
+  flex-wrap: wrap;
+}
+
+#pagination-wrap .pagination-controls{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  justify-content:center;
+  width:100%;
+  max-width:100%;
+}
+
+#page-buttons{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  justify-content:center;
+  max-width:100%;
+}
+
+/* On small devices: stack + compact buttons */
+@media (max-width: 520px){
+  #pagination-info{
+    width:100%;
+    text-align:center;
+  }
+
+  #btn-prev, #btn-next{
+    flex:1;
+    min-width:120px;
+  }
+
+  #page-size{
+    width:100%;
+    margin-left:0 !important;
+  }
+
+  #page-buttons button{
+    padding:6px 10px !important;
+    font-size:10px !important;
+  }
+}
+
+/* ===========================
+   SWITCH
+   =========================== */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 45px;
+  height: 24px;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  transition: 0.4s;
+  border-radius: 15px;
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 1px;
+  bottom: 3px;
+  background-color: white;
+  transition: 0.4s;
+  border-radius: 50%;
+}
+
+input:checked + .slider {
+  background-color: #74abe5;
+}
+
+input:checked + .slider:before {
+  transform: translateX(26px);
+}
+
+/* =========================
+   RECEIPT HEADER (screen + print)
+   ========================= */
+.receipt-header-row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
+  align-items: center;
+  column-gap: 12px;
+  width: 100%;
+}
+
+.receipt-logo {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+}
+
+.receipt-title-wrap {
+  text-align: center;
+  min-width: 0;
+}
+
+.receipt-school {
+  margin: 0;
+  font-size: 8px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: #94a3b8;
+  white-space: nowrap;
+}
+
+@media (min-width: 640px) {
+  .receipt-school { font-size: 12px; }
+}
+
+.receipt-title {
+  margin: 6px 0 0;
+  line-height: 1.15;
+}
+
+/* ======================================================
+   ✅ MOBILE (≤ 640px) — RESPONSIVE BUTTONS + TABLE + SIDEBAR
+   ====================================================== */
+@media (max-width: 640px) {
+  #tab-students header{
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  #tab-students header > div:last-child{
+    justify-content: flex-start;
+  }
+
+  #tab-students header > div:last-child button{
+    width: 100%;
+    justify-content: center;
+    padding: 10px 12px !important;
+    font-size: 10px !important;
+  }
+
+  #tab-students h1 { font-size: 1.125rem; }
+  #tab-students #active-term { font-size: 0.75rem; }
+
+  .students-table thead tr { font-size: 10px; }
+  .students-table td { font-size: 12px; }
+
+  .students-table th { padding: 10px 12px !important; }
+  .students-table td { padding: 10px 12px !important; }
+
+  .students-table button { padding: 6px !important; }
+  .students-table i { width: 16px !important; height: 16px !important; }
+
+  .sidebar-expanded {
+    width: 100vw !important;
+    position: fixed !important;
+    left: 0;
+    top: 0;
+    height: 100vh;
+    z-index: 100;
+  }
+
+  body.sidebar-open {
+    overflow: hidden;
+  }
+
+  .sidebar-text {
+    font-size: 1.05rem !important;
+  }
+
+  #sidebar button {
+    padding: 1rem;
+  }
+}
+
+/* ======================================================
+   ✅ EXTRA SMALL DEVICES (≤ 380px) — tighter
+   ====================================================== */
+@media (max-width: 380px) {
+  #tab-students header > div:last-child button {
+    font-size: 9px !important;
+    padding: 9px 10px !important;
+  }
+
+  .students-table td { font-size: 11px; }
+  .students-table th { padding: 8px 10px !important; }
+  .students-table td { padding: 8px 10px !important; }
+
+  .students-table{
+    min-width: 820px;
+  }
+}
+
+/* ======================================================
+   ✅ PRINT SETTINGS — 4x6 PORTRAIT
+   ====================================================== */
+@media print {
+  @page {
+    size: 4in 6in;
+    margin: 0;
+  }
+
+  body.printing > * {
+    display: none !important;
+  }
+
+  body.printing #print-container {
+    display: block !important;
+  }
+
+  #receipt-print,
+  .receipt-copy {
+    width: 4in !important;
+    height: auto;
+    margin: 0;
+    box-shadow: none !important;
+    border: none !important;
+    background: #fff;
+  }
+
+  .receipt-header-row {
+    grid-template-columns: 0.6in minmax(0, 1fr) 0.6in;
+    column-gap: 0.08in;
+    align-items: center;
+  }
+
+  .receipt-logo {
+    width: 0.42in !important;
+    height: 0.42in !important;
+  }
+
+  .receipt-title-wrap {
+    min-width: 0 !important;
+  }
+
+  .receipt-school {
+    font-size: 8px !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+  }
+
+  .receipt-title {
+    font-size: 14px !important;
+    line-height: 1.2 !important;
+    margin-top: 0.08in !important;
+  }
+
+  .receipt-copy p { font-size: 10px !important; }
+  .receipt-copy .text-lg { font-size: 12px !important; }
+  .receipt-copy .text-xs { font-size: 9px !important; }
+
+  * { overflow: visible !important; }
+}

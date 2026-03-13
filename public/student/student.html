@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta charset="UTF-8" />
+  <title>MaristaPay | Students & Payments</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #f8fafc; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    #sidebar { width: 280px; }
+    #sidebar.sidebar-collapsed { width: 92px; }
+    #sidebar.sidebar-collapsed .sidebar-text { display: none; }
+    #sidebar.sidebar-collapsed #sidebar-brand { display: none; }
+
+    .students-table-wrap { overflow-x: auto; }
+    .students-table { min-width: 980px; }
+
+    .payment-modal-stage { overflow: hidden; }
+    .payment-modal-panel { max-height: 94vh; }
+    .payment-modal-scroll { max-height: 94vh; overflow-y: auto; }
+    .receipt-logo { width: 56px; height: 56px; object-fit: cover; border-radius: 999px; }
+    .receipt-school { font-size: 11px; line-height: 1.35; font-weight: 800; color: #0f172a; }
+    .receipt-title { margin-top: 12px; }
+
+    .status-pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .status-paid { background: #dcfce7; color: #166534; }
+    .status-unpaid { background: #fee2e2; color: #991b1b; }
+    .status-partial { background: #fef3c7; color: #92400e; }
+
+    .officer-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 72px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .officer-yes { background: #dbeafe; color: #1d4ed8; }
+    .officer-no { background: #e2e8f0; color: #475569; }
+
+    .action-btn {
+      padding: 8px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      transition: .2s ease;
+      white-space: nowrap;
+    }
+
+    #pagination-wrap { flex-wrap: wrap; }
+    #pagination-wrap .pagination-controls {
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      justify-content:center;
+      width:100%;
+      max-width:100%;
+    }
+    #page-buttons {
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      justify-content:center;
+      max-width:100%;
+    }
+    @media (max-width: 768px) {
+      #sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        height: 100vh;
+        z-index: 60;
+        transform: translateX(-100%);
+        transition: transform .25s ease;
+        width: 280px !important;
+      }
+      #sidebar.mobile-open { transform: translateX(0); }
+    }
+    @media (max-width: 520px) {
+      #pagination-info { width:100%; text-align:center; }
+      #btn-prev, #btn-next { flex:1; min-width:120px; }
+      #page-size { width:100%; margin-left:0 !important; }
+      #page-buttons button { padding:6px 10px !important; font-size:10px !important; }
+    }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #print-container, #print-container * { visibility: visible !important; }
+      #print-container {
+        position: absolute !important;
+        left: 0; top: 0;
+        width: 100%;
+        display: block !important;
+        background: white;
+      }
+      .receipt-copy {
+        width: 100%;
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 40px;
+      }
+    }
+  </style>
+</head>
+<body class="text-slate-800">
+
+  <div class="min-h-screen flex">
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm md:hidden"></div>
+
+    <aside id="sidebar" class="bg-white border-r border-slate-200 flex flex-col transition-all duration-300 z-50 h-screen shrink-0 sticky top-0 sidebar-expanded">
+      <div class="p-4 border-b border-slate-100">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="sidebar-brand" class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+              <i data-lucide="wallet" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+              <h2 class="font-black text-slate-900 tracking-tight text-lg leading-none truncate">
+                MaristaPay
+              </h2>
+            </div>
+          </div>
+
+          <button onclick="toggleSidebar()" aria-label="Toggle sidebar"
+            class="ml-auto w-11 h-11 flex items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors">
+            <i id="sidebar-toggle-icon" data-lucide="chevron-left" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-4 space-y-2 overflow-y-auto custom-scroll">
+        <a href="../dashboard/dashboard.html" class="flex items-center gap-4 p-3 text-slate-500 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-semibold transition-all group">
+          <i data-lucide="layout-dashboard" class="w-5 h-5 shrink-0"></i>
+          <span class="sidebar-text whitespace-nowrap">Dashboard</span>
+        </a>
+
+        <a href="../student/student.html" class="flex items-center gap-4 p-3 bg-blue-50 text-blue-600 rounded-xl font-bold transition-all group">
+          
+          <i data-lucide="users" class="w-5 h-5 shrink-0"></i>
+          <span class="sidebar-text whitespace-nowrap">Students & Payments</span>
+        </a>
+
+        <a href="../add_fees/add_fees.html" class="flex items-center gap-4 p-3 text-slate-500 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-semibold transition-all group">
+          <i data-lucide="credit-card" class="w-5 h-5 shrink-0"></i>
+          <span class="sidebar-text whitespace-nowrap">Fees Management</span>
+        </a>
+
+        <a href="../report/report.html" class="flex items-center gap-4 p-3 text-slate-500 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-semibold transition-all group">
+          <i data-lucide="file-text" class="w-5 h-5 shrink-0"></i>
+          <span class="sidebar-text whitespace-nowrap">Reports</span>
+        </a>
+      </nav>
+
+      <div class="mt-auto p-4 space-y-2">
+        <button class="w-full flex items-center gap-4 p-3 text-blue-400 hover:bg-blue-50 hover:text-blue-600 rounded-xl font-bold transition-all">
+          <i data-lucide="settings" class="w-5 h-5 shrink-0"></i>
+          <span class="sidebar-text">Settings</span>
+        </button>
+
+        <button onclick="showLogoutModal()" class="w-full flex items-center gap-4 p-3 text-red-400 hover:bg-red-50 hover:text-red-600 rounded-xl font-bold transition-all">
+          <i data-lucide="log-out" class="w-5 h-5 shrink-0"></i>
+          <span class="sidebar-text">Log Out</span>
+        </button>
+      </div>
+
+      <div class="p-4 border-t border-slate-100">
+        <div class="flex items-center gap-3 p-2 bg-slate-50 rounded-xl overflow-hidden">
+          <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center shrink-0">
+            <i data-lucide="user" class="w-6 h-6"></i>
+          </div>
+          <div class="sidebar-text overflow-hidden min-w-0">
+            <p id="user-role" class="text-xs font-black text-slate-900 truncate">Crizle Pantaleon</p>
+            <p class="text-[10px] text-blue-600 font-bold uppercase truncate">Administrator</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-scroll flex-1 min-w-0 custom-scroll">
+      <main class="px-6 pb-6 max-w-8xl w-full mx-auto">
+        <div class="flex-1 flex flex-col min-w-0 overflow-y-auto">
+          <div id="tab-students" class="py-4 space-y-3">
+            <header class="flex flex-col md:flex-row md:justify-between md:items-end gap-3">
+              <div>
+                <h1 class="text-2xl font-black text-slate-900">Student Records</h1>
+                <p id="active-term" class="text-sm text-slate-500 font-medium">Academic Year 2025-2026 • 2nd Semester</p>
+              </div>
+
+              <div class="flex flex-wrap gap-2">
+                <button onclick="toggleModal('modal-semester')" class="px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl text-xs font-black uppercase hover:bg-slate-50 flex items-center gap-2">
+                  <i data-lucide="calendar" class="w-4 h-4"></i> Manage Semester
+                </button>
+
+                <button onclick="toggleModal('modal-add-student')" class="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-black uppercase hover:bg-blue-600 flex items-center gap-2 shadow-lg shadow-slate-200 transition-all">
+                  <i data-lucide="user-plus" class="w-4 h-4"></i> Add Student
+                </button>
+
+                <button type="button" onclick="simulateExcelUpload()" class="px-4 py-2 bg-green-600 text-white rounded-xl text-xs font-black uppercase hover:bg-green-700 flex items-center gap-2 shadow-lg shadow-green-100 transition-all">
+                  <i data-lucide="file-up" class="w-4 h-4"></i> Import Excel
+                </button>
+              </div>
+            </header>
+
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+              <div class="md:col-span-2">
+                <label class="text-[10px] font-black text-slate-400 uppercase mb-2 block">Search Student Name or ID</label>
+                <div class="relative">
+                  <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"></i>
+                  <input id="search-id" oninput="filterStudents()" type="text" placeholder="Ex: John or 2025-0001" class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-600 outline-none transition-all">
+                </div>
+              </div>
+
+              <div id="status-wrapper" class="relative">
+                <label class="text-[10px] font-black text-slate-400 uppercase mb-2 block">Filter Status</label>
+                <button type="button" onclick="toggleStatusDropdown()"
+                  class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-600 flex items-center justify-between group transition-all">
+                  <span id="current-status-display" class="font-bold text-slate-700 truncate">All Status</span>
+                  <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-hover:text-blue-600 transition-colors"></i>
+                </button>
+
+                <div id="status-dropdown" class="hidden absolute left-0 right-0 top-full mt-2 z-[60] bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden">
+                  <div class="p-2 border-b border-slate-100 bg-white">
+                    <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2">Choose Status</span>
+                  </div>
+                  <div class="p-2 max-h-72 overflow-auto">
+                    <div id="status-list" class="grid grid-cols-1 gap-1"></div>
+                  </div>
+                </div>
+
+                <select id="filter-status" class="hidden" onchange="filterStudents()">
+                  <option value="All" selected>All Status</option>
+                  <option value="Paid">Paid</option>
+                  <option value="Unpaid">Unpaid</option>
+                  <option value="Partial">Partial</option>
+                </select>
+              </div>
+
+              <div id="college-wrapper" class="relative">
+                <label class="text-[10px] font-black text-slate-400 uppercase mb-2 block">Filter College</label>
+                <button type="button" onclick="toggleCollegeDropdown()"
+                  class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-600 flex items-center justify-between group transition-all">
+                  <span id="current-college-display" class="font-bold text-slate-700 truncate">All Colleges</span>
+                  <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-hover:text-blue-600 transition-colors"></i>
+                </button>
+
+                <div id="college-dropdown" class="hidden absolute left-0 right-0 top-full mt-2 z-[60] bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden">
+                  <div class="p-2 border-b border-slate-100 bg-white">
+                    <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2">Choose College</span>
+                  </div>
+                  <div class="p-2 max-h-72 overflow-auto">
+                    <div id="college-list" class="grid grid-cols-1 gap-1"></div>
+                  </div>
+                </div>
+
+                <select id="filter-college" class="hidden" onchange="filterStudents()">
+                  <option value="All" selected>All Colleges</option>
+                  <option value="College of Computer Studies">College of Computer Studies</option>
+                  <option value="College of Business">College of Business</option>
+                  <option value="College of Education">College of Education</option>
+                  <option value="College of Engineering">College of Engineering</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+              <div class="students-table-wrap custom-scroll">
+                <table class="students-table w-full text-left">
+                  <thead class="bg-slate-50 border-b border-slate-200">
+                    <tr class="text-[10px] text-slate-400 uppercase tracking-widest">
+                      <th class="px-6 py-4">Student ID</th>
+                      <th class="px-6 py-4">Full Name</th>
+                      <th class="px-6 py-4">College</th>
+                      <th class="px-6 py-4 text-center">Officer</th>
+                      <th class="px-6 py-4">Status</th>
+                      <th class="px-6 py-4 text-center">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="student-table-body" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div id="pagination-wrap" class="bg-white border border-slate-200 rounded-2xl shadow-sm mt-3 px-4 py-3 flex flex-col sm:flex-row gap-3 items-center justify-between">
+              <p id="pagination-info" class="text-xs font-bold text-slate-500">Showing 0–0 of 0</p>
+
+              <div class="pagination-controls flex items-center gap-2">
+                <button id="btn-prev" onclick="prevPage()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-black uppercase hover:bg-slate-50">
+                  Prev
+                </button>
+
+                <div id="page-buttons" class="flex items-center gap-1"></div>
+
+                <button id="btn-next" onclick="nextPage()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-black uppercase hover:bg-slate-50">
+                  Next
+                </button>
+
+                <select id="page-size" onchange="changePageSize()" class="ml-2 p-2 rounded-xl border border-slate-200 text-xs font-bold bg-slate-50">
+                  <option value="10" selected>10 / page</option>
+                  <option value="15">15 / page</option>
+                  <option value="25">25 / page</option>
+                  <option value="50">50 / page</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- PAYMENT MODAL -->
+  <div id="payment-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm">
+    <div class="payment-modal-stage w-full h-full flex items-center justify-center p-3 sm:p-4">
+      <div class="payment-modal-panel bg-white rounded-3xl shadow-2xl overflow-hidden w-full max-w-6xl">
+        <div class="payment-modal-scroll flex flex-col lg:flex-row">
+          <div class="w-full lg:w-1/2 p-4 sm:p-6 lg:p-8 border-b lg:border-b-0 lg:border-r border-slate-100 flex flex-col min-w-0">
+            <div class="flex justify-between items-start mb-2">
+              <h3 class="text-lg sm:text-xl font-black text-slate-900">Process Payment</h3>
+              <button onclick="closePayment()" class="p-1 sm:p-2 hover:bg-slate-100 rounded-full transition-colors">
+                <i data-lucide="x" class="w-4 h-4 sm:w-5 sm:h-5 text-slate-400"></i>
+              </button>
+            </div>
+
+            <p id="pay-student-name" class="text-blue-600 font-bold mb-4 sm:mb-6 text-sm sm:text-base">—</p>
+
+            <div class="space-y-4 pr-1 sm:pr-2 min-w-0">
+              <div class="p-3 sm:p-4 bg-slate-50 rounded-xl border border-slate-200">
+                <p class="text-[10px] font-black text-slate-400 uppercase mb-3 sm:mb-4">Select Fees to include</p>
+                <div id="fees-container" class="space-y-3"></div>
+              </div>
+            </div>
+
+            <div class="pt-4 sm:pt-6 border-t border-slate-100 mt-4 sm:mt-6 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4">
+              <div class="flex-1 min-w-0">
+                <p class="text-[10px] font-black text-slate-400 uppercase">Total Amount</p>
+                <p id="total-display" class="text-2xl sm:text-3xl font-black text-slate-900 whitespace-nowrap">₱0.00</p>
+              </div>
+
+              <div class="flex flex-col items-stretch sm:items-end gap-2 flex-shrink-0 w-full sm:w-auto sm:min-w-[220px]">
+                <div class="flex gap-2 justify-end">
+                  <button onclick="closePayment()" class="px-4 sm:px-6 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-slate-400 hover:text-slate-600 transition-colors">
+                    CANCEL
+                  </button>
+
+                  <button id="btn-pay-now" type="button" onclick="simulatePayNow()"
+                    class="px-6 sm:px-8 py-2.5 sm:py-3 bg-blue-600 text-white font-black rounded-xl shadow-lg shadow-blue-200 hover:scale-[1.02] transition-all uppercase tracking-tight text-xs sm:text-sm">
+                    PAY
+                  </button>
+                </div>
+
+                <button onclick="issueAndPrint()"
+                  class="px-6 sm:px-8 py-2.5 sm:py-3 bg-blue-600 text-white font-black rounded-xl shadow-lg shadow-blue-200 hover:scale-[1.02] transition-all uppercase tracking-tight text-xs sm:text-sm w-full">
+                  PRINT RECEIPT
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-3 sm:mt-4 p-2 bg-white rounded-xl border border-slate-200 w-full max-w-lg">
+              <p class="text-[10px] font-black text-slate-400 uppercase mb-2">Reprint Receipt</p>
+
+              <div class="flex flex-wrap gap-2">
+                <select id="reprint-select" class="w-full sm:flex-1 p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold text-xs">
+                  <option value="">Select a previous receipt</option>
+                </select>
+
+                <button id="btn-reprint" type="button"
+                  class="w-full sm:w-auto px-4 py-3 bg-slate-900 text-white font-black rounded-xl text-xs uppercase whitespace-nowrap"
+                  onclick="handleReprintReceipt()">
+                  REPRINT
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="w-full lg:w-1/2 bg-slate-50 p-4 sm:p-6 lg:p-8 flex flex-col min-w-0">
+            <div id="receipt-body-template" class="bg-white p-6 sm:p-8 lg:p-10 shadow-sm border border-slate-200 rounded-lg flex flex-col min-w-0">
+              <div class="mb-4 sm:mb-6 text-center">
+                <div class="flex items-center justify-between gap-3">
+                  <div class="receipt-logo bg-slate-200 flex items-center justify-center">
+                    <i data-lucide="shield" class="w-6 h-6 text-slate-500"></i>
+                  </div>
+
+                  <div class="flex-1 text-center min-w-0">
+                    <p class="receipt-school">
+                      NOTRE DAME OF MARBEL UNIVERSITY<br>
+                      SUPREME STUDENT GOVERNMENT<br>
+                      CITY OF KORONADAL SOUTH COTABATO
+                    </p>
+                  </div>
+
+                  <div class="receipt-logo bg-slate-200 flex items-center justify-center">
+                    <i data-lucide="landmark" class="w-6 h-6 text-slate-500"></i>
+                  </div>
+                </div>
+
+                <h4 class="text-[12px] sm:text-lg font-black tracking-tighter text-blue-800 mt-4">
+                  ACKNOWLEDGEMENT RECEIPT
+                </h4>
+              </div>
+
+              <div class="flex-1 flex flex-col justify-between min-w-0">
+                <div class="space-y-3">
+                  <div class="flex justify-between text-[10px] sm:text-xs border-b border-slate-100 pb-2">
+                    <span class="font-bold uppercase text-slate-400">Transaction ID</span>
+                    <span id="rec-tid" class="font-mono font-bold">---</span>
+                  </div>
+                  <div class="flex justify-between text-[10px] sm:text-xs border-b border-slate-100 pb-2">
+                    <span class="font-bold uppercase text-slate-400">Date Issued</span>
+                    <span id="rec-date" class="font-bold">---</span>
+                  </div>
+                  <div class="flex justify-between text-xs sm:text-sm border-b border-slate-100 pb-2 pt-2">
+                    <span class="font-bold uppercase text-slate-400">Paid By (Student)</span>
+                    <span id="rec-student" class="font-black text-slate-900 uppercase">---</span>
+                  </div>
+
+                  <div class="pt-2">
+                    <p class="text-[9px] sm:text-[10px] font-black text-slate-300 uppercase mb-2">Particulars</p>
+                    <div id="rec-fees-list" class="space-y-1 text-xs sm:text-sm">
+                      <p class="text-slate-400 italic">No fees selected</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="pt-4 border-t-2 border-dashed border-slate-200">
+                  <div class="flex justify-between items-center mb-8 sm:mb-10">
+                    <span class="font-black text-slate-900 text-sm sm:text-base">TOTAL AMOUNT</span>
+                    <span id="rec-total" class="text-lg sm:text-xl font-black text-blue-600">₱0.00</span>
+                  </div>
+                  <div class="text-center">
+                    <p id="rec-issuer-name" class="text-[10px] sm:text-xs font-black text-slate-900 uppercase">CRIZLE PANTALEON</p>
+                    <div class="w-48 border-b border-slate-900 mx-auto my-1"></div>
+                    <p class="text-[8px] sm:text-[10px] text-slate-400 font-bold uppercase">Collection Staff</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="print-container" class="hidden"></div>
+
+  <!-- ADD STUDENT MODAL -->
+  <div id="modal-add-student" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+      <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+        <h3 class="text-xl font-black text-slate-900">Add New Student</h3>
+        <button onclick="toggleModal('modal-add-student')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x"></i></button>
+      </div>
+      <form id="form-add-student" class="p-6 space-y-4" onsubmit="addStudent(event)">
+        <div>
+          <label class="text-[10px] font-black text-slate-400 uppercase mb-1 block">Student ID</label>
+          <input type="text" name="sid" required placeholder="Ex. 2026-0011" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-blue-500">
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="text-[10px] font-black text-slate-400 uppercase mb-1 block">First Name</label>
+            <input type="text" placeholder="John" name="fname" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-blue-500">
+          </div>
+          <div>
+            <label class="text-[10px] font-black text-slate-400 uppercase mb-1 block">Last Name</label>
+            <input type="text" placeholder="Doe" name="lname" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:border-blue-500">
+          </div>
+        </div>
+        <div>
+          <label class="text-[10px] font-black text-slate-400 uppercase mb-1 block">College</label>
+          <select id="select-department" name="department_id" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none">
+            <option value="College of Computer Studies">College of Computer Studies</option>
+            <option value="College of Business">College of Business</option>
+            <option value="College of Education">College of Education</option>
+            <option value="College of Engineering">College of Engineering</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[10px] font-black text-slate-400 uppercase mb-1 block">Course</label>
+          <select id="select-course" name="course_id" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none">
+            <option value="BSIT">BSIT</option>
+            <option value="BSCS">BSCS</option>
+            <option value="BSBA">BSBA</option>
+            <option value="BSED">BSED</option>
+            <option value="BSCE">BSCE</option>
+          </select>
+        </div>
+
+        <button type="submit" class="w-full py-4 bg-blue-600 text-white font-black uppercase tracking-widest text-xs rounded-xl hover:bg-blue-700 transition-all shadow-lg shadow-blue-100">
+          Save Record
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MANAGE SEMESTER -->
+  <div id="modal-semester" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+      <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+        <h3 class="text-xl font-black text-slate-900">Manage Semester</h3>
+        <button onclick="toggleModal('modal-semester')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x"></i></button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div>
+          <label class="text-[10px] font-black text-slate-400 uppercase block mb-2">Academic Year</label>
+          <select id="select-year" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none">
+            <option>2024-2025</option>
+            <option selected>2025-2026</option>
+            <option>2026-2027</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="text-[10px] font-black text-slate-400 uppercase block mb-2">Active Semester</label>
+          <select id="select-sem" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none">
+            <option>1st Semester</option>
+            <option selected>2nd Semester</option>
+            <option>Summer</option>
+          </select>
+        </div>
+
+        <button onclick="updateTerm()" class="w-full py-4 bg-blue-600 text-white font-black uppercase tracking-widest text-xs rounded-xl hover:bg-blue-700 transition-all">
+          Update Term
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALERT MODAL -->
+  <div id="modal-alert" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+      <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div id="alert-icon-wrap" class="w-10 h-10 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center">
+            <i id="alert-icon" data-lucide="info" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 id="alert-title" class="text-lg font-black text-slate-900">Notice</h3>
+            <p id="alert-subtitle" class="text-xs text-slate-500 font-semibold"></p>
+          </div>
+        </div>
+        <button onclick="closeAlert()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x"></i></button>
+      </div>
+
+      <div class="p-6">
+        <p id="alert-message" class="text-sm text-slate-700 font-medium leading-relaxed"></p>
+        <div class="flex justify-end mt-6">
+          <button class="px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-black uppercase hover:bg-blue-700 transition" onclick="closeAlert()">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT STATUS MODAL -->
+  <div id="modal-edit-status" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+      <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center">
+            <i data-lucide="user-cog" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-black text-slate-900">Edit Student Status</h3>
+            <p id="edit-status-student" class="text-xs text-slate-500 font-semibold"></p>
+          </div>
+        </div>
+        <button onclick="toggleModal('modal-edit-status')" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div>
+          <label class="text-[10px] font-black text-slate-400 uppercase mb-2 block">Status</label>
+          <select id="edit-status-select" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl font-bold">
+            <option>Paid</option>
+            <option>Unpaid</option>
+            <option>Partial</option>
+          </select>
+          <p id="edit-status-hint" class="mt-2 text-xs text-slate-500 font-semibold">
+            Static demo only. This updates the UI table only.
+          </p>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="toggleModal('modal-edit-status')" class="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-black uppercase hover:bg-slate-200 transition">
+            Cancel
+          </button>
+
+          <button id="btn-save-edit-status" type="button" onclick="saveStudentStatus()" class="px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-black uppercase hover:bg-blue-700 transition">
+            Save
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMPORT RESULT MODAL -->
+  <div id="modal-import-result" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+      <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-green-100 text-green-700 flex items-center justify-center">
+            <i data-lucide="file-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-black text-slate-900">Import Summary</h3>
+            <p class="text-xs text-slate-500 font-semibold">Static Excel upload results</p>
+          </div>
+        </div>
+        <button onclick="toggleModal('modal-import-result')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x"></i></button>
+      </div>
+
+      <div class="p-6 space-y-3">
+        <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200">
+          <div class="flex justify-between text-sm font-bold">
+            <span class="text-slate-700">Uploaded</span>
+            <span id="import-uploaded" class="text-green-700">12</span>
+          </div>
+          <div class="flex justify-between text-sm font-bold mt-2">
+            <span class="text-slate-700">Skipped (Duplicates)</span>
+            <span id="import-skipped" class="text-amber-700">3</span>
+          </div>
+        </div>
+
+        <div class="flex justify-end pt-2">
+          <button class="px-4 py-2 bg-green-600 text-white rounded-xl text-xs font-black uppercase hover:bg-green-700 transition" onclick="toggleModal('modal-import-result')">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGOUT MODAL -->
+  <div id="logout-confirm-modal" class="hidden fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+      <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-red-100 text-red-700 flex items-center justify-center">
+            <i data-lucide="log-out" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-black text-slate-900">Confirm Log Out</h3>
+          </div>
+        </div>
+        <button onclick="hideLogoutConfirmModal()" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="p-6">
+        <p class="text-sm text-slate-700">Are you sure you want to log out?</p>
+      </div>
+
+      <div class="flex items-center justify-end p-4 border-t border-slate-100">
+        <button onclick="hideLogoutConfirmModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg">
+          Cancel
+        </button>
+        <button onclick="confirmLogout()" class="ml-3 px-4 py-2 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg">
+          Log Out
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const students = [
+      { id: "2025-0001", name: "John Dela Cruz", college: "College of Computer Studies", course: "BSIT", officer: true, status: "Paid" },
+      { id: "2025-0002", name: "Maria Santos", college: "College of Business", course: "BSBA", officer: false, status: "Unpaid" },
+      { id: "2025-0003", name: "Paolo Reyes", college: "College of Education", course: "BSED", officer: false, status: "Partial" },
+      { id: "2025-0004", name: "Angelica Ramos", college: "College of Computer Studies", course: "BSCS", officer: true, status: "Paid" },
+      { id: "2025-0005", name: "Joshua Lim", college: "College of Engineering", course: "BSCE", officer: false, status: "Unpaid" },
+      { id: "2025-0006", name: "Christine Yu", college: "College of Business", course: "BSBA", officer: true, status: "Partial" },
+      { id: "2025-0007", name: "Karl Mendoza", college: "College of Computer Studies", course: "BSIT", officer: false, status: "Paid" },
+      { id: "2025-0008", name: "Denise Flores", college: "College of Education", course: "BSED", officer: false, status: "Paid" },
+      { id: "2025-0009", name: "Renz Bautista", college: "College of Engineering", course: "BSCE", officer: true, status: "Unpaid" },
+      { id: "2025-0010", name: "Patricia Gomez", college: "College of Computer Studies", course: "BSIT", officer: false, status: "Partial" },
+      { id: "2025-0011", name: "Mika Tan", college: "College of Business", course: "BSBA", officer: false, status: "Paid" },
+      { id: "2025-0012", name: "Erik Castillo", college: "College of Engineering", course: "BSCE", officer: false, status: "Unpaid" },
+      { id: "2025-0013", name: "Shane Aquino", college: "College of Education", course: "BSED", officer: true, status: "Paid" },
+      { id: "2025-0014", name: "Lance Herrera", college: "College of Computer Studies", course: "BSCS", officer: false, status: "Unpaid" },
+      { id: "2025-0015", name: "Celine Navarro", college: "College of Business", course: "BSBA", officer: true, status: "Partial" }
+    ];
+
+    const staticFees = [
+      { id: 1, label: "SSG Fee", amount: 120.00 },
+      { id: 2, label: "Membership Fee", amount: 80.00 },
+      { id: 3, label: "Event Contribution", amount: 150.00 },
+      { id: 4, label: "College Activity Fee", amount: 200.00 }
+    ];
+
+    const staticReceipts = [
+      { id: "AR-2026-001", date: "March 13, 2026", student: "John Dela Cruz", fees: ["SSG Fee", "Membership Fee"], total: 200.00 },
+      { id: "AR-2026-002", date: "March 12, 2026", student: "Maria Santos", fees: ["Event Contribution"], total: 150.00 },
+      { id: "AR-2026-003", date: "March 10, 2026", student: "Paolo Reyes", fees: ["College Activity Fee"], total: 200.00 }
+    ];
+
+    let filteredStudents = [...students];
+    let currentPage = 1;
+    let pageSize = 10;
+    let selectedStudentIndex = null;
+
+    function init() {
+      renderStudents();
+      renderFees();
+      populateReceiptSelect();
+      syncStatusDropdownUI();
+      syncCollegeDropdownUI();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function statusClass(status) {
+      if (status === "Paid") return "status-pill status-paid";
+      if (status === "Unpaid") return "status-pill status-unpaid";
+      return "status-pill status-partial";
+    }
+
+    function renderStudents() {
+      const tbody = document.getElementById("student-table-body");
+      const total = filteredStudents.length;
+      const start = (currentPage - 1) * pageSize;
+      const end = Math.min(start + pageSize, total);
+      const pageItems = filteredStudents.slice(start, end);
+
+      tbody.innerHTML = pageItems.map((s) => {
+        const originalIndex = students.findIndex(x => x.id === s.id);
+        return `
+          <tr class="hover:bg-slate-50/70 transition">
+            <td class="px-6 py-4 font-mono font-bold text-slate-700">${s.id}</td>
+            <td class="px-6 py-4">
+              <div class="font-black text-slate-900">${s.name}</div>
+              <div class="text-xs text-slate-400 font-semibold">${s.course}</div>
+            </td>
+            <td class="px-6 py-4 text-sm font-bold text-slate-700">${s.college}</td>
+            <td class="px-6 py-4 text-center">
+              <span class="officer-pill ${s.officer ? 'officer-yes' : 'officer-no'}">${s.officer ? 'Officer' : 'Regular'}</span>
+            </td>
+            <td class="px-6 py-4">
+              <span class="${statusClass(s.status)}">${s.status}</span>
+            </td>
+            <td class="px-6 py-4">
+              <div class="flex flex-wrap gap-2 justify-center">
+                <button onclick="openPayment(${originalIndex})" class="action-btn bg-blue-600 text-white hover:bg-blue-700">Pay</button>
+                <button onclick="openEditStatus(${originalIndex})" class="action-btn bg-slate-900 text-white hover:bg-slate-700">Edit</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      updatePagination(total, start, end);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function updatePagination(total, start, end) {
+      document.getElementById("pagination-info").textContent = `Showing ${total ? start + 1 : 0}–${end} of ${total}`;
+
+      const totalPages = Math.max(1, Math.ceil(total / pageSize));
+      currentPage = Math.min(currentPage, totalPages);
+
+      const pageButtons = document.getElementById("page-buttons");
+      pageButtons.innerHTML = "";
+
+      for (let i = 1; i <= totalPages; i++) {
+        const btn = document.createElement("button");
+        btn.className = `px-3 py-2 rounded-xl border text-xs font-black uppercase ${i === currentPage ? 'bg-blue-600 text-white border-blue-600' : 'border-slate-200 text-slate-700 hover:bg-slate-50'}`;
+        btn.textContent = i;
+        btn.onclick = () => {
+          currentPage = i;
+          renderStudents();
+        };
+        pageButtons.appendChild(btn);
+      }
+
+      document.getElementById("btn-prev").disabled = currentPage === 1;
+      document.getElementById("btn-next").disabled = currentPage === totalPages;
+
+      document.getElementById("btn-prev").classList.toggle("opacity-50", currentPage === 1);
+      document.getElementById("btn-next").classList.toggle("opacity-50", currentPage === totalPages);
+    }
+
+    function prevPage() {
+      if (currentPage > 1) {
+        currentPage--;
+        renderStudents();
+      }
+    }
+
+    function nextPage() {
+      const totalPages = Math.max(1, Math.ceil(filteredStudents.length / pageSize));
+      if (currentPage < totalPages) {
+        currentPage++;
+        renderStudents();
+      }
+    }
+
+    function changePageSize() {
+      pageSize = Number(document.getElementById("page-size").value);
+      currentPage = 1;
+      renderStudents();
+    }
+
+    function filterStudents() {
+      const q = document.getElementById("search-id").value.trim().toLowerCase();
+      const status = document.getElementById("filter-status").value;
+      const college = document.getElementById("filter-college").value;
+
+      filteredStudents = students.filter(s => {
+        const matchQuery =
+          s.name.toLowerCase().includes(q) ||
+          s.id.toLowerCase().includes(q);
+
+        const matchStatus = status === "All" || s.status === status;
+        const matchCollege = college === "All" || s.college === college;
+
+        return matchQuery && matchStatus && matchCollege;
+      });
+
+      currentPage = 1;
+      renderStudents();
+    }
+
+    function toggleModal(id) {
+      const modal = document.getElementById(id);
+      if (!modal) return;
+      modal.classList.toggle("hidden");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function showAlert(title, message, subtitle = "Static UI Demo") {
+      document.getElementById("alert-title").textContent = title;
+      document.getElementById("alert-message").textContent = message;
+      document.getElementById("alert-subtitle").textContent = subtitle;
+      document.getElementById("modal-alert").classList.remove("hidden");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeAlert() {
+      document.getElementById("modal-alert").classList.add("hidden");
+    }
+
+    function simulateExcelUpload() {
+      document.getElementById("import-uploaded").textContent = "12";
+      document.getElementById("import-skipped").textContent = "3";
+      document.getElementById("modal-import-result").classList.remove("hidden");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function addStudent(e) {
+      e.preventDefault();
+      const form = e.target;
+      const newStudent = {
+        id: form.sid.value.trim(),
+        name: `${form.fname.value.trim()} ${form.lname.value.trim()}`,
+        college: form.department_id.value,
+        course: form.course_id.value,
+        officer: false,
+        status: "Unpaid"
+      };
+
+      students.unshift(newStudent);
+      filteredStudents = [...students];
+      currentPage = 1;
+      renderStudents();
+      toggleModal('modal-add-student');
+      form.reset();
+      showAlert("Student Added", "New student record was added successfully.");
+    }
+
+    function updateTerm() {
+      const year = document.getElementById("select-year").value;
+      const sem = document.getElementById("select-sem").value;
+      document.getElementById("active-term").textContent = `Academic Year ${year} • ${sem}`;
+      toggleModal("modal-semester");
+      showAlert("Term Updated", `Active term is now ${year} • ${sem}`);
+    }
+
+    function openPayment(index) {
+      selectedStudentIndex = index;
+      const student = students[index];
+      document.getElementById("pay-student-name").textContent = `${student.name} • ${student.id}`;
+      document.getElementById("rec-student").textContent = student.name.toUpperCase();
+      document.getElementById("rec-tid").textContent = `TXN-${Date.now().toString().slice(-6)}`;
+      document.getElementById("rec-date").textContent = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+      document.getElementById("rec-fees-list").innerHTML = `<p class="text-slate-400 italic">No fees selected</p>`;
+      document.getElementById("rec-total").textContent = "₱0.00";
+      document.getElementById("total-display").textContent = "₱0.00";
+      document.getElementById("payment-modal").classList.remove("hidden");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closePayment() {
+      document.getElementById("payment-modal").classList.add("hidden");
+    }
+
+    function renderFees() {
+      const container = document.getElementById("fees-container");
+      container.innerHTML = staticFees.map(f => `
+        <label class="flex items-center justify-between gap-3 p-3 bg-white border border-slate-200 rounded-xl cursor-pointer hover:border-blue-300">
+          <div class="flex items-center gap-3">
+            <input type="checkbox" class="fee-check w-4 h-4 accent-blue-600" data-id="${f.id}" data-label="${f.label}" data-amount="${f.amount}" onchange="updateReceiptPreview()">
+            <div>
+              <p class="text-sm font-black text-slate-900">${f.label}</p>
+              <p class="text-[11px] text-slate-400 font-bold uppercase">Static fee item</p>
+            </div>
+          </div>
+          <span class="text-sm font-black text-blue-600">₱${f.amount.toFixed(2)}</span>
+        </label>
+      `).join("");
+    }
+
+    function updateReceiptPreview() {
+      const checks = Array.from(document.querySelectorAll(".fee-check:checked"));
+      const list = document.getElementById("rec-fees-list");
+
+      if (!checks.length) {
+        list.innerHTML = `<p class="text-slate-400 italic">No fees selected</p>`;
+        document.getElementById("rec-total").textContent = "₱0.00";
+        document.getElementById("total-display").textContent = "₱0.00";
+        return;
+      }
+
+      const items = checks.map(ch => ({
+        label: ch.dataset.label,
+        amount: Number(ch.dataset.amount)
+      }));
+
+      const total = items.reduce((sum, item) => sum + item.amount, 0);
+
+      list.innerHTML = items.map(item => `
+        <div class="flex justify-between border-b border-slate-100 py-1">
+          <span class="font-bold text-slate-700">${item.label}</span>
+          <span class="font-black text-slate-900">₱${item.amount.toFixed(2)}</span>
+        </div>
+      `).join("");
+
+      document.getElementById("rec-total").textContent = `₱${total.toFixed(2)}`;
+      document.getElementById("total-display").textContent = `₱${total.toFixed(2)}`;
+    }
+
+    function simulatePayNow() {
+      if (selectedStudentIndex === null) return;
+
+      const checks = Array.from(document.querySelectorAll(".fee-check:checked"));
+      if (!checks.length) {
+        showAlert("No Fee Selected", "Please select at least one fee before paying.");
+        return;
+      }
+
+      students[selectedStudentIndex].status = "Paid";
+      filterStudents();
+      showAlert("Payment Recorded", "Static payment was processed successfully. Receipt preview has been updated.");
+    }
+
+    function populateReceiptSelect() {
+      const select = document.getElementById("reprint-select");
+      select.innerHTML = `<option value="">Select a previous receipt</option>` +
+        staticReceipts.map((r, i) => `<option value="${i}">${r.id} • ${r.student}</option>`).join("");
+    }
+
+    function handleReprintReceipt() {
+      const idx = document.getElementById("reprint-select").value;
+      if (idx === "") {
+        showAlert("No Receipt Selected", "Please choose a receipt to reprint.");
+        return;
+      }
+
+      const r = staticReceipts[Number(idx)];
+      document.getElementById("rec-tid").textContent = r.id;
+      document.getElementById("rec-date").textContent = r.date;
+      document.getElementById("rec-student").textContent = r.student.toUpperCase();
+      document.getElementById("rec-fees-list").innerHTML = r.fees.map(f => `
+        <div class="flex justify-between border-b border-slate-100 py-1">
+          <span class="font-bold text-slate-700">${f}</span>
+          <span class="font-black text-slate-900">Included</span>
+        </div>
+      `).join("");
+      document.getElementById("rec-total").textContent = `₱${r.total.toFixed(2)}`;
+      document.getElementById("total-display").textContent = `₱${r.total.toFixed(2)}`;
+      showAlert("Receipt Loaded", `${r.id} is ready for printing.`);
+    }
+
+    function openEditStatus(index) {
+      selectedStudentIndex = index;
+      const student = students[index];
+      document.getElementById("edit-status-student").textContent = `${student.name} • ${student.id}`;
+      document.getElementById("edit-status-select").value = student.status;
+      document.getElementById("modal-edit-status").classList.remove("hidden");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function saveStudentStatus() {
+      if (selectedStudentIndex === null) return;
+      students[selectedStudentIndex].status = document.getElementById("edit-status-select").value;
+      document.getElementById("modal-edit-status").classList.add("hidden");
+      filterStudents();
+      showAlert("Status Updated", "Student payment status was updated in the static table.");
+    }
+
+    function preparePrint() {
+      const src = document.getElementById("receipt-body-template");
+      const target = document.getElementById("print-container");
+      target.innerHTML = "";
+      const copy = src.cloneNode(true);
+      copy.classList.remove("shadow-sm", "border", "border-slate-200", "rounded-lg");
+      copy.classList.add("receipt-copy");
+      target.appendChild(copy);
+      target.classList.remove("hidden");
+    }
+
+    function cleanupPrint() {
+      const target = document.getElementById("print-container");
+      target.innerHTML = "";
+      target.classList.add("hidden");
+    }
+
+    function issueAndPrint() {
+      preparePrint();
+      window.print();
+      setTimeout(cleanupPrint, 500);
+    }
+
+    window.addEventListener("afterprint", cleanupPrint);
+
+    function showLogoutModal() {
+      document.getElementById("logout-confirm-modal").classList.remove("hidden");
+    }
+
+    function hideLogoutConfirmModal() {
+      document.getElementById("logout-confirm-modal").classList.add("hidden");
+    }
+
+    function confirmLogout() {
+      hideLogoutConfirmModal();
+      showAlert("Logged Out", "Static demo only. No real session exists.");
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      const backdrop = document.getElementById("sidebar-backdrop");
+      const isMobile = window.innerWidth <= 768;
+
+      if (isMobile) {
+        sidebar.classList.toggle("mobile-open");
+        backdrop.classList.toggle("hidden");
+      } else {
+        sidebar.classList.toggle("sidebar-collapsed");
+        const icon = document.getElementById("sidebar-toggle-icon");
+        icon.setAttribute("data-lucide", sidebar.classList.contains("sidebar-collapsed") ? "menu" : "chevron-left");
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    document.getElementById("sidebar-backdrop").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.remove("mobile-open");
+      document.getElementById("sidebar-backdrop").classList.add("hidden");
+    });
+
+    function toggleStatusDropdown() {
+      document.getElementById("status-dropdown").classList.toggle("hidden");
+      document.getElementById("college-dropdown").classList.add("hidden");
+    }
+
+    function closeStatusDropdown() {
+      document.getElementById("status-dropdown").classList.add("hidden");
+    }
+
+    function syncStatusDropdownUI() {
+      const sel = document.getElementById("filter-status");
+      const list = document.getElementById("status-list");
+      const label = document.getElementById("current-status-display");
+
+      label.textContent = sel.options[sel.selectedIndex].textContent;
+      list.innerHTML = "";
+
+      Array.from(sel.options).forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className =
+          "w-full text-left px-3 py-2 rounded-xl font-semibold transition-colors " +
+          (idx === sel.selectedIndex ? "bg-blue-50 text-blue-700" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900");
+        btn.textContent = opt.textContent;
+        btn.onclick = () => {
+          sel.selectedIndex = idx;
+          syncStatusDropdownUI();
+          closeStatusDropdown();
+          filterStudents();
+        };
+        list.appendChild(btn);
+      });
+    }
+
+    function toggleCollegeDropdown() {
+      document.getElementById("college-dropdown").classList.toggle("hidden");
+      document.getElementById("status-dropdown").classList.add("hidden");
+    }
+
+    function closeCollegeDropdown() {
+      document.getElementById("college-dropdown").classList.add("hidden");
+    }
+
+    function syncCollegeDropdownUI() {
+      const sel = document.getElementById("filter-college");
+      const list = document.getElementById("college-list");
+      const label = document.getElementById("current-college-display");
+
+      label.textContent = sel.options[sel.selectedIndex].textContent;
+      list.innerHTML = "";
+
+      Array.from(sel.options).forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className =
+          "w-full text-left px-3 py-2 rounded-xl font-semibold transition-colors " +
+          (idx === sel.selectedIndex ? "bg-blue-50 text-blue-700" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900");
+        btn.textContent = opt.textContent;
+        btn.onclick = () => {
+          sel.selectedIndex = idx;
+          syncCollegeDropdownUI();
+          closeCollegeDropdown();
+          filterStudents();
+        };
+        list.appendChild(btn);
+      });
+    }
+
+    document.addEventListener("click", (e) => {
+      const sw = document.getElementById("status-wrapper");
+      const cw = document.getElementById("college-wrapper");
+      if (sw && !sw.contains(e.target)) closeStatusDropdown();
+      if (cw && !cw.contains(e.target)) closeCollegeDropdown();
+    });
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>

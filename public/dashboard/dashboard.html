@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+  <meta charset="UTF-8" />
+  <title>MaristaPay | Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="stylesheet" href="dashboard.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    /* prevent ugly first-load animation */
+    .sidebar-no-anim { transition: none !important; }
+  </style>
+</head>
+
+<body class="text-slate-800">
+
+  <div id="dashboard-view" class="min-h-screen flex">
+
+    <!-- ✅ MOBILE BACKDROP (only when sidebar is EXPANDED on mobile) -->
+    <div id="sidebar-backdrop"
+         class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm md:hidden"
+         onclick="closeSidebarMobile()"></div>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar"
+      class="bg-white border-r border-slate-200 flex flex-col transition-all duration-300 z-50 h-screen shrink-0
+             sticky top-0
+             sidebar-expanded sidebar-no-anim">
+
+      <!-- ✅ HEADER (MOBILE COLLAPSED ONLY): hamburger aligned like nav icons -->
+      <div id="sidebar-header-collapsed"
+           class="hidden md:hidden p-4 border-b border-slate-100">
+        <button onclick="toggleSidebar()"
+                aria-label="Open menu"
+                class="w-11 h-11 flex items-center justify-center rounded-xl text-slate-500
+                       hover:bg-slate-100 hover:text-slate-700 transition-colors">
+          <i id="sidebar-toggle-icon-collapsed" data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- ✅ HEADER (DESKTOP + MOBILE EXPANDED) -->
+      <div id="sidebar-header-expanded" class="p-4 border-b border-slate-100">
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- ✅ BRAND (logo + text) — shown ONLY when expanded -->
+          <div id="sidebar-brand" class="sidebar-brand flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 flex items-center justify-center shrink-0">
+              <img src="/assets/payment.png" class="w-8 h-8" alt="logo">
+            </div>
+
+            <div class="min-w-0">
+              <h2 class="font-black text-slate-900 tracking-tight text-lg leading-none truncate">
+                MaristaPay
+              </h2>
+            </div>
+          </div>
+
+          <!-- ✅ TOGGLE (always visible) -->
+          <button onclick="toggleSidebar()"
+                  aria-label="Toggle sidebar"
+                  class="ml-auto w-11 h-11 flex items-center justify-center rounded-xl text-slate-400
+                         hover:bg-slate-100 hover:text-slate-700 transition-colors">
+            <i id="sidebar-toggle-icon" data-lucide="chevron-left" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <nav class="flex-1 p-4 space-y-2 overflow-y-auto custom-scroll">
+        <a href="dashboard.html" class="flex items-center gap-4 p-3 bg-blue-50 text-blue-600 rounded-xl font-bold transition-all group">
+          <i data-lucide="layout-dashboard" class="w-5 h-5 shrink-0"></i>
+          <span class="sidebar-text whitespace-nowrap">Dashboard</span>
+        </a>
+
+        <a href="../student/student.html" class="flex items-center gap-4 p-3 text-slate-500 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-semibold transition-all group">
+          <i data-lucide="users" class="w-5 h-5 shrink-0"></i>
+          <span class="sidebar-text whitespace-nowrap">Students & Payments</span>
+        </a>
+
+        <a href="../add_fees/add_fees.html" class="flex items-center gap-4 p-3 text-slate-500 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-semibold transition-all group">
+          <i data-lucide="credit-card" class="w-5 h-5 shrink-0"></i>
+          <span class="sidebar-text whitespace-nowrap">Fees Management</span>
+        </a>
+
+        <a href="../report/report.html" class="flex items-center gap-4 p-3 text-slate-500 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-semibold transition-all group">
+          <i data-lucide="file-text" class="w-5 h-5 shrink-0"></i>
+          <span class="sidebar-text whitespace-nowrap">Reports</span>
+        </a>
+      </nav>
+
+      <div class="mt-auto p-4 space-y-2">
+        <button onclick="window.location.href='../settings/settings.html'"
+                class="w-full flex items-center gap-4 p-3 text-blue-400 hover:bg-blue-50 hover:text-blue-600 rounded-xl font-bold transition-all">
+          <i data-lucide="settings" class="w-5 h-5 shrink-0"></i>
+          <span class="sidebar-text">Settings</span>
+        </button>
+
+       <button onclick="showLogoutModal()" class="w-full flex items-center gap-4 p-3 text-red-400 hover:bg-red-50 hover:text-red-600 rounded-xl font-bold transition-all">
+  <i data-lucide="log-out" class="w-5 h-5 shrink-0"></i>
+  <span class="sidebar-text">Log Out</span>
+</button>
+      </div>
+
+      <div class="p-4 border-t border-slate-100">
+        <div class="flex items-center gap-3 p-2 bg-slate-50 rounded-xl overflow-hidden">
+          <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center shrink-0">
+            <i data-lucide="user" class="w-6 h-6"></i>
+          </div>
+
+          <div class="sidebar-text overflow-hidden min-w-0">
+            <p id="user-role" class="text-xs font-black text-slate-900 truncate">ADMINISTRATOR</p>
+            <p class="text-[10px] text-blue-600 font-bold uppercase truncate">Administrator</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col min-w-0 overflow-y-auto custom-scroll">
+      <main class="p-8 max-w-7xl w-full mx-auto space-y-8">
+
+        <div class="md:hidden flex items-center justify-between">
+          <p class="text-xs font-black text-slate-500 uppercase tracking-widest">Dashboard</p>
+          <div class="w-9"></div>
+        </div>
+
+        <!-- Filters Section -->
+        <section class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap gap-6 items-end overflow-visible">
+          <div id="year-wrapper" class="flex-1 min-w-[300px] relative">
+            <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">Select Academic Year</label>
+
+            <!-- ✅ FIX: close sidebar overlay before opening year dropdown on mobile -->
+            <button onclick="if (isMobile()) closeSidebarMobile(); toggleYearDropdown();"
+                    class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-600 flex items-center justify-between group transition-all">
+              <div class="flex items-center gap-3">
+                <i data-lucide="calendar" class="w-5 h-5 text-blue-600"></i>
+                <span id="current-ay-display" class="font-bold text-slate-700">Loading...</span>
+              </div>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-hover:text-blue-600 transition-colors"></i>
+            </button>
+
+            <!-- ✅ Tailwind dropdown (no overlap/clipping) -->
+            <div
+              id="year-dropdown"
+              class="hidden absolute left-0 right-0 top-full mt-2 z-[60]
+                     bg-white border border-slate-200 rounded-2xl shadow-2xl
+                     max-h-80 overflow-auto"
+            >
+              <div class="p-2 border-b border-slate-100 mb-2 flex items-center justify-between">
+                <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2">Choose Start Year</span>
+              </div>
+              <div class="grid grid-cols-1 gap-1 year-responsive" id="year-grid"></div>
+            </div>
+          </div>
+
+          <!-- ✅ SEMESTER: Custom dropdown that matches Year UI -->
+          <div id="semester-wrapper" class="flex-1 min-w-[240px] relative">
+            <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">
+              Semester
+            </label>
+
+            <button
+              type="button"
+              onclick="if (isMobile()) closeSidebarMobile(); toggleSemesterDropdown();"
+              class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-600
+                     flex items-center justify-between group transition-all"
+            >
+              <div class="flex items-center gap-3 min-w-0">
+                <i data-lucide="calendar-days" class="w-5 h-5 text-blue-600 shrink-0"></i>
+                <span id="current-sem-display" class="font-bold text-slate-700 truncate">Loading...</span>
+              </div>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-hover:text-blue-600 transition-colors"></i>
+            </button>
+
+            <div
+              id="semester-dropdown"
+              class="hidden absolute left-0 right-0 top-full mt-2 z-[60]
+                     bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden"
+            >
+              <div class="p-2 border-b border-slate-100 mb-2 flex items-center justify-between bg-white">
+                <span class="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2">Choose Semester</span>
+              </div>
+
+              <div class="p-2 max-h-80 overflow-auto">
+                <div id="semester-list" class="grid grid-cols-1 gap-1"></div>
+              </div>
+            </div>
+
+            <!-- Hidden select (your existing dashboard.js can still populate this) -->
+            <select id="semester-select" class="hidden" onchange="updateDashboard()"></select>
+          </div>
+        </section>
+
+        <section class="overflow-hidden">
+          <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-4">
+            College Unit View
+          </label>
+          <div id="college-unit-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 min-w-0"></div>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div class="lg:col-span-5 bg-white p-8 rounded-2xl border border-slate-200 shadow-sm flex flex-col items-center">
+            <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-8 self-start flex items-center gap-2">
+              <i data-lucide="pie-chart" class="w-4 h-4"></i> Payment Percentage
+            </h3>
+
+            <div class="relative w-full max-w-[280px]">
+              <canvas id="paymentChart"></canvas>
+            </div>
+
+            <div id="status-stat-grid" class="mt-10 grid grid-cols-2 gap-4 w-full"></div>
+          </div>
+
+          <div class="lg:col-span-7 bg-white p-8 rounded-2xl border border-slate-200 shadow-sm flex flex-col min-w-0">
+            <div class="flex justify-between items-center mb-8">
+              <div class="min-w-0">
+                <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest">Preview</h3>
+                <p class="text-[10px] text-blue-600 font-bold mt-1 uppercase tracking-widest break-words">
+                  Selection:
+                  <span id="preview-college-label">ALL</span> /
+                  <span id="preview-status-label">All Statuses</span>
+                </p>
+              </div>
+
+              <button id="show-all-btn" onclick="openFullListModal()"
+                      class="shrink-0 px-4 py-2 bg-slate-900 text-white text-[10px] font-black uppercase rounded-lg hover:bg-slate-800 transition-all shadow-sm">
+                Show All
+              </button>
+            </div>
+
+            <div class="flex-1 min-w-0 overflow-x-auto w-full">
+              <table class="w-full text-left">
+                <thead>
+                  <tr class="text-[10px] text-slate-400 uppercase tracking-widest border-b border-slate-100">
+                    <th class="pb-4 font-black whitespace-nowrap">Full Name</th>
+                    <th class="pb-4 font-black whitespace-nowrap">College</th>
+                    <th class="pb-4 font-black text-right whitespace-nowrap">Status</th>
+                    <th class="pb-4 font-black text-right whitespace-nowrap">Collection Staff</th>
+                  </tr>
+                </thead>
+                <tbody id="student-preview-body" class="text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="full-list-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop">
+    <div class="bg-white w-full max-w-4xl rounded-3xl shadow-2xl flex flex-col h-[90vh]">
+      <div class="p-8 border-b border-slate-100 flex justify-between items-center gap-4">
+        <div class="min-w-0">
+          <h2 class="text-2xl font-black text-slate-900 tracking-tight">Student Records</h2>
+          <p class="text-xs text-blue-600 font-bold uppercase tracking-widest mt-1 break-words" id="modal-subtitle"></p>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="relative">
+            <input id="student-search" type="text" placeholder="Search..."
+                   class="w-56 md:w-64 pl-10 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-lg outline-none focus:ring-2 focus:ring-blue-600 text-sm font-semibold text-slate-700" />
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          </div>
+
+          <button 
+  id="export-excel-btn"
+  onclick="exportCurrentExcel()"
+  class="px-4 py-2 bg-emerald-600 text-white text-[10px] font-black uppercase 
+         rounded-lg hover:bg-emerald-700 transition-all shadow-sm 
+         flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+>
+  <!-- Spinner -->
+  <svg id="export-spinner" class="hidden animate-spin w-4 h-4" viewBox="0 0 24 24">
+    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="white" stroke-width="4" fill="none"></circle>
+    <path class="opacity-75" fill="white"
+      d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z">
+    </path>
+  </svg>
+
+  <!-- Icon -->
+  <i data-lucide="download" class="w-4 h-4"></i>
+
+  <!-- Text -->
+  <span id="export-btn-text">Export Excel</span>
+</button>
+
+          <button onclick="closeFullListModal()" class="p-2 hover:bg-slate-100 rounded-full transition-colors">
+            <i data-lucide="x" class="w-6 h-6 text-slate-400"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto custom-scroll relative">
+        <div class="p-8 pt-0">
+          <table class="w-full text-left border-collapse">
+            <thead class="sticky top-0 z-30 bg-white">
+              <tr class="text-[10px] text-slate-400 uppercase tracking-widest bg-white border-b border-slate-200 shadow-sm">
+                <th class="px-4 py-4 bg-white whitespace-nowrap">ID</th>
+                <th class="px-4 py-4 bg-white whitespace-nowrap">Name</th>
+                <th class="px-4 py-4 bg-white whitespace-nowrap">College</th>
+                <th class="px-4 py-4 bg-white text-right whitespace-nowrap">Status</th>
+                <th class="px-4 py-4 bg-white text-right whitespace-nowrap">Collection Staff</th>
+              </tr>
+            </thead>
+
+            <tbody id="modal-table-body" class="text-sm divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ✅ MODAL PAGINATION (NEW) -->
+      <div id="modal-pagination-wrap"
+           class="hidden p-5 border-t border-slate-100 flex items-center justify-between gap-3 flex-wrap bg-white">
+        <p id="modal-pagination-info" class="text-xs font-bold text-slate-500"></p>
+
+        <div class="flex items-center gap-2">
+          <button id="modal-prev-page"
+                  class="px-3 py-2 rounded-lg border border-slate-200 text-[10px] font-black uppercase text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed">
+            Prev
+          </button>
+
+          <span id="modal-page-badge" class="text-[10px] font-black uppercase text-slate-500"></span>
+
+          <button id="modal-next-page"
+                  class="px-3 py-2 rounded-lg border border-slate-200 text-[10px] font-black uppercase text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed">
+            Next
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ✅ pre-init sidebar width -->
+  <script>
+    (function preInitSidebarState() {
+      const mobile = window.matchMedia("(max-width: 768px)").matches;
+      const sb = document.getElementById("sidebar");
+      if (!sb) return;
+
+      if (mobile) {
+        sb.classList.add("sidebar-collapsed");
+        sb.classList.remove("sidebar-expanded");
+      } else {
+        sb.classList.add("sidebar-expanded");
+        sb.classList.remove("sidebar-collapsed");
+      }
+    })();
+  </script>
+
+  <!-- load mock/user helper first -->
+  <script src="../log_user.js"></script>
+  <script src="dashboard.js"></script>
+
+  <!-- ✅ Dropdown controller (Year + Semester) -->
+  <script>
+    // ===== YEAR =====
+    function toggleYearDropdown() {
+      const dd = document.getElementById("year-dropdown");
+      if (!dd) return;
+      dd.classList.toggle("hidden");
+    }
+
+    function closeYearDropdown() {
+      const dd = document.getElementById("year-dropdown");
+      if (!dd) return;
+      dd.classList.add("hidden");
+    }
+
+    document.addEventListener("click", (e) => {
+      const wrapper = document.getElementById("year-wrapper");
+      const dd = document.getElementById("year-dropdown");
+      if (!wrapper || !dd) return;
+
+      if (!dd.classList.contains("hidden") && !wrapper.contains(e.target)) {
+        closeYearDropdown();
+      }
+    });
+
+    // ===== SEMESTER (custom UI synced from hidden select) =====
+    function toggleSemesterDropdown() {
+      const dd = document.getElementById("semester-dropdown");
+      if (!dd) return;
+      dd.classList.toggle("hidden");
+    }
+
+    function closeSemesterDropdown() {
+      const dd = document.getElementById("semester-dropdown");
+      if (!dd) return;
+      dd.classList.add("hidden");
+    }
+
+    document.addEventListener("click", (e) => {
+      const wrapper = document.getElementById("semester-wrapper");
+      const dd = document.getElementById("semester-dropdown");
+      if (!wrapper || !dd) return;
+
+      if (!dd.classList.contains("hidden") && !wrapper.contains(e.target)) {
+        closeSemesterDropdown();
+      }
+    });
+
+    function syncSemesterDropdownUI() {
+      const sel = document.getElementById("semester-select");
+      const list = document.getElementById("semester-list");
+      const label = document.getElementById("current-sem-display");
+      if (!sel || !list || !label) return;
+
+      // Current label
+      const selectedOpt = sel.options[sel.selectedIndex];
+      label.textContent = selectedOpt ? selectedOpt.textContent : "Select semester";
+
+      // Build list
+      list.innerHTML = "";
+      Array.from(sel.options).forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className =
+          "w-full text-left px-3 py-2 rounded-xl font-semibold transition-colors " +
+          (idx === sel.selectedIndex
+            ? "bg-blue-50 text-blue-700"
+            : "text-slate-600 hover:bg-slate-50 hover:text-slate-900");
+
+        btn.textContent = opt.textContent;
+
+        btn.addEventListener("click", () => {
+          sel.selectedIndex = idx;
+          sel.dispatchEvent(new Event("change")); // triggers updateDashboard()
+          syncSemesterDropdownUI();
+          closeSemesterDropdown();
+        });
+
+        list.appendChild(btn);
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Close dropdowns on resize (prevents “rectangle” issues)
+    window.addEventListener("resize", () => {
+      closeYearDropdown();
+      closeSemesterDropdown();
+    });
+
+    // Safe sync after page loads (in case dashboard.js populates the select)
+    document.addEventListener("DOMContentLoaded", () => {
+      setTimeout(() => {
+        if (typeof syncSemesterDropdownUI === "function") syncSemesterDropdownUI();
+      }, 0);
+    });
+  </script>
+
+  <!-- ✅ Sidebar controller: brand shows ONLY when expanded -->
+  <script>
+    function isMobile() {
+      return window.matchMedia("(max-width: 768px)").matches;
+    }
+
+    function showCollapsedHeader(show) {
+      const hCollapsed = document.getElementById("sidebar-header-collapsed");
+      const hExpanded = document.getElementById("sidebar-header-expanded");
+      if (!hCollapsed || !hExpanded) return;
+
+      if (show) {
+        hCollapsed.classList.remove("hidden");
+        hExpanded.classList.add("hidden");
+      } else {
+        hCollapsed.classList.add("hidden");
+        hExpanded.classList.remove("hidden");
+      }
+    }
+
+    function setBrandVisible(visible) {
+      const brand = document.getElementById("sidebar-brand");
+      if (!brand) return;
+      brand.classList.toggle("hidden", !visible);
+      if (visible) brand.classList.add("flex");
+    }
+
+    function setSidebarCollapsedUI() {
+      document.querySelectorAll(".sidebar-text").forEach(t => t.classList.add("hidden"));
+      setBrandVisible(false);
+
+      if (isMobile()) showCollapsedHeader(true);
+      else showCollapsedHeader(false);
+
+      const icon = document.getElementById("sidebar-toggle-icon");
+      if (icon) icon.setAttribute("data-lucide", "menu");
+
+      const iconCollapsed = document.getElementById("sidebar-toggle-icon-collapsed");
+      if (iconCollapsed) iconCollapsed.setAttribute("data-lucide", "menu");
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function setSidebarExpandedUI() {
+      document.querySelectorAll(".sidebar-text").forEach(t => t.classList.remove("hidden"));
+      setBrandVisible(true);
+      showCollapsedHeader(false);
+
+      const icon = document.getElementById("sidebar-toggle-icon");
+      if (icon) icon.setAttribute("data-lucide", "chevron-left");
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openSidebarMobile() {
+      const sb = document.getElementById("sidebar");
+      const bd = document.getElementById("sidebar-backdrop");
+      if (!sb || !bd) return;
+
+      sb.classList.add("sidebar-expanded");
+      sb.classList.remove("sidebar-collapsed");
+
+      bd.classList.remove("hidden");
+      document.body.classList.add("sidebar-open");
+
+      setSidebarExpandedUI();
+    }
+
+    function closeSidebarMobile() {
+      const sb = document.getElementById("sidebar");
+      const bd = document.getElementById("sidebar-backdrop");
+      if (!sb || !bd) return;
+
+      sb.classList.add("sidebar-collapsed");
+      sb.classList.remove("sidebar-expanded");
+
+      bd.classList.add("hidden");
+      document.body.classList.remove("sidebar-open");
+
+      setSidebarCollapsedUI();
+    }
+
+    function syncDesktopUIFromSidebarClass() {
+      const sb = document.getElementById("sidebar");
+      if (!sb) return;
+
+      const collapsed = sb.classList.contains("sidebar-collapsed");
+      if (collapsed) setSidebarCollapsedUI();
+      else setSidebarExpandedUI();
+    }
+
+    function forceMobileCollapsed() {
+      const sb = document.getElementById("sidebar");
+      const bd = document.getElementById("sidebar-backdrop");
+      if (!sb || !bd) return;
+
+      sb.classList.add("sidebar-collapsed");
+      sb.classList.remove("sidebar-expanded");
+
+      bd.classList.add("hidden");
+      document.body.classList.remove("sidebar-open");
+
+      setSidebarCollapsedUI();
+    }
+
+    function toggleSidebar() {
+      if (isMobile()) {
+        const sb = document.getElementById("sidebar");
+        if (!sb) return;
+
+        const isCollapsed = sb.classList.contains("sidebar-collapsed");
+        if (isCollapsed) openSidebarMobile();
+        else closeSidebarMobile();
+        return;
+      }
+
+      if (typeof window.__toggleSidebarDesktop === "function") {
+        window.__toggleSidebarDesktop();
+        syncDesktopUIFromSidebarClass();
+      } else {
+        syncDesktopUIFromSidebarClass();
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      if (isMobile()) forceMobileCollapsed();
+      else syncDesktopUIFromSidebarClass();
+      if (window.lucide) lucide.createIcons();
+    });
+
+    window.addEventListener("resize", () => {
+      if (isMobile()) forceMobileCollapsed();
+      else syncDesktopUIFromSidebarClass();
+    });
+  </script>
+<!-- CONFIRM LOG OUT MODAL -->
+<div id="logout-confirm-modal" class="hidden fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+  <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+    <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-red-100 text-red-700 flex items-center justify-center">
+          <i data-lucide="log-out" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="logout-title" class="text-lg font-black text-slate-900">
+            Confirm Log Out
+          </h3>
+          
+        </div>
+      </div>
+      <button onclick="hideLogoutConfirmModal()" class="text-slate-400 hover:text-slate-600">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+
+    <div class="p-6">
+      <p class="text-sm text-slate-700">Are you sure you want to log out?</p>
+    </div>
+
+    <div class="flex items-center justify-end p-4 border-t border-slate-100">
+      <button onclick="hideLogoutConfirmModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg">
+        Cancel
+      </button>
+      <button onclick="confirmLogout()" class="ml-3 px-4 py-2 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg">
+        Log Out
+      </button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

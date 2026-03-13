@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <title>Email Confirmed</title>
+
+  <style>
+    body { font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
+  </style>
+</head>
+
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-4">
+
+  <!-- ✅ MODAL: EMAIL CONFIRMED -->
+  <div id="email-verified-modal" class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-8 border border-slate-100">
+      
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-green-50 text-green-700 flex items-center justify-center">
+          <i data-lucide="check-circle" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-xl font-black text-slate-900 uppercase tracking-tight">Email Confirmed</h3>
+      </div>
+
+      <p class="text-sm text-slate-500 font-medium mt-3">
+        You successfully confirmed your email address. You can now continue using the system.
+      </p>
+
+      <!-- Optional small info text (for future backend) -->
+      <p id="extra-info" class="text-xs font-bold text-slate-400 mt-3"></p>
+
+      <div class="mt-8 flex gap-3">
+        <button
+          type="button"
+          id="btn-close"
+          class="flex-1 py-3 text-xs font-black text-slate-500 uppercase rounded-xl border border-slate-200 hover:bg-slate-50 transition-all"
+        >
+          Close
+        </button>
+
+        <button
+          type="button"
+          id="btn-go-settings"
+          class="flex-1 py-3 bg-blue-600 text-white font-black rounded-xl text-xs uppercase shadow-lg hover:bg-blue-700 transition-all"
+        >
+          Go to Settings
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Render icons
+    window.addEventListener("load", () => {
+      if (window.lucide) lucide.createIcons();
+    });
+
+    // Close modal action (just go back / or redirect)
+    document.getElementById("btn-close").addEventListener("click", () => {
+      // You can change this behavior:
+      // 1) window.history.back();
+      // 2) window.location.href = "settings.html";
+      window.location.href = "settings.html";
+    });
+
+    // Go to settings button
+    document.getElementById("btn-go-settings").addEventListener("click", () => {
+      window.location.href = "settings.html";
+    });
+
+    // OPTIONAL: show status based on query param (for later backend use)
+    // Example: email-confirmed.html?status=success or ?status=failed
+    const params = new URLSearchParams(window.location.search);
+    const status = params.get("status");
+
+    const extra = document.getElementById("extra-info");
+    if (status === "failed") {
+      extra.textContent = "Verification failed or expired. Please request a new confirmation.";
+      extra.classList.remove("text-slate-400");
+      extra.classList.add("text-red-500");
+      document.querySelector("h3").textContent = "Email Verification Failed";
+    } else if (status === "success") {
+      extra.textContent = "Verification success.";
+    }
+  </script>
+
+</body>
+</html>

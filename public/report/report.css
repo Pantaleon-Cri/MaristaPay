@@ -1,0 +1,99 @@
+/* =========================
+   BASE STYLES
+========================= */
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: #f8fafc;
+  overflow-x: hidden;
+}
+
+.mono { font-family: 'JetBrains Mono', monospace; }
+.hidden { display: none; }
+
+.sidebar-expanded { width: 260px; }
+.sidebar-collapsed { width: 80px; }
+
+/* =========================
+   MODAL ANIMATION
+========================= */
+.modal-enter { animation: fadeIn 0.2s ease-out; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* =========================
+   MOBILE SIDEBAR: FULL SCREEN OVERLAY
+========================= */
+@media (max-width: 768px) {
+  /* 1. Force the sidebar to cover the full screen when expanded */
+  .sidebar-expanded {
+    width: 100vw !important;
+    position: fixed !important;
+    left: 0;
+    top: 0;
+    height: 100vh;
+    z-index: 100; /* Sits above everything including the modal */
+  }
+
+  /* 2. Optional: Hide the main content overflow when sidebar is open */
+  body.sidebar-open {
+    overflow: hidden;
+  }
+
+  /* 3. Make the sidebar text and icons larger for better touch interaction */
+  .sidebar-text {
+    font-size: 1.1rem !important;
+  }
+
+  /* 4. Ensure the toggle button is easy to hit to close it again */
+  #sidebar button {
+    padding: 1rem;
+  }
+}
+
+/* =========================
+   STATEMENT OF ACCOUNTS: RESPONSIVE EXPORT BUTTON
+========================= */
+@media (max-width: 768px) {
+
+  /* Make search bar full width */
+  #report-search-wrap {
+    width: 100%;
+  }
+
+  #report-search {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* ✅ SMALLER EXPORT BUTTON (NOT FULL WIDTH) */
+  #download-btn {
+    width: auto;             /* prevents full width */
+    padding: 0.45rem 0.7rem; /* smaller tap size */
+    font-size: 0.75rem;      /* smaller text */
+    border-radius: 0.5rem;   /* keep rounded look */
+    gap: 0.35rem;
+  }
+
+  /* Make icon slightly smaller too */
+  #download-btn i,
+  #download-btn svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  /* Hide text on very small screens (keep icon only) */
+  #download-btn .btn-text {
+    display: none;
+  }
+}
+
+/* Extra-tight screens */
+@media (max-width: 420px) {
+  #download-btn {
+    padding: 0.4rem 0.65rem;
+  }
+}
+

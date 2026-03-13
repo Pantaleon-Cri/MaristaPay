@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+  <meta charset="UTF-8" />
+  <title>MaristaPay | Fees Management</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="add_fees.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="text-slate-800">
+
+<div class="min-h-screen flex">
+
+  <!-- ✅ MOBILE BACKDROP (only when sidebar is EXPANDED on mobile) -->
+  <div id="sidebar-backdrop"
+       class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm md:hidden"
+       onclick="closeSidebarMobile()"></div>
+
+  <!-- ✅ SIDEBAR (Dashboard-consistent) -->
+  <aside id="sidebar"
+    class="bg-white border-r border-slate-200 flex flex-col transition-all duration-300 z-50 h-screen shrink-0
+           sticky top-0
+           sidebar-expanded">
+
+    <!-- ✅ HEADER (MOBILE COLLAPSED ONLY): hamburger aligned like nav icons -->
+    <div id="sidebar-header-collapsed"
+         class="hidden md:hidden p-4 border-b border-slate-100">
+      <button onclick="toggleSidebar()"
+              aria-label="Open menu"
+              class="w-11 h-11 flex items-center justify-center rounded-xl text-slate-500
+                     hover:bg-slate-100 hover:text-slate-700 transition-colors">
+        <i id="sidebar-toggle-icon-collapsed" data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- ✅ HEADER (DESKTOP + MOBILE EXPANDED) -->
+    <div id="sidebar-header-expanded" class="p-4 border-b border-slate-100">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- ✅ BRAND (logo + text) — shown ONLY when expanded -->
+        <div id="sidebar-brand" class="sidebar-brand flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 flex items-center justify-center shrink-0">
+            <img src="/assets/payment.png" class="w-8 h-8" alt="logo">
+          </div>
+
+          <div class="min-w-0">
+            <h2 class="font-black text-slate-900 tracking-tight text-lg leading-none truncate">
+              MaristaPay
+            </h2>
+          </div>
+        </div>
+
+        <!-- ✅ TOGGLE (always visible) -->
+        <button onclick="toggleSidebar()"
+                aria-label="Toggle sidebar"
+                class="ml-auto w-11 h-11 flex items-center justify-center rounded-xl text-slate-400
+                       hover:bg-slate-100 hover:text-slate-700 transition-colors">
+          <i id="sidebar-toggle-icon" data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <nav class="flex-1 p-4 space-y-2 overflow-y-auto custom-scroll">
+      <a href="../dashboard/dashboard.html"
+         class="flex items-center gap-4 p-3 text-slate-500 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-semibold transition-all group">
+        <i data-lucide="layout-dashboard" class="w-5 h-5 shrink-0"></i>
+        <span class="sidebar-text whitespace-nowrap">Dashboard</span>
+      </a>
+
+      <a href="../student/student.html"
+         class="flex items-center gap-4 p-3 text-slate-500 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-semibold transition-all group">
+        <i data-lucide="users" class="w-5 h-5 shrink-0"></i>
+        <span class="sidebar-text whitespace-nowrap">Students & Payments</span>
+      </a>
+
+      <a href="../add_fees/add_fees.html"
+         class="flex items-center gap-4 p-3 bg-blue-50 text-blue-600 rounded-xl font-bold transition-all group">
+        <i data-lucide="credit-card" class="w-5 h-5 shrink-0"></i>
+        <span class="sidebar-text whitespace-nowrap">Fees Management</span>
+      </a>
+
+      <a href="../report/report.html"
+         class="flex items-center gap-4 p-3 text-slate-500 hover:bg-slate-50 hover:text-slate-900 rounded-xl font-semibold transition-all group">
+        <i data-lucide="file-text" class="w-5 h-5 shrink-0"></i>
+        <span class="sidebar-text whitespace-nowrap">Reports</span>
+      </a>
+    </nav>
+
+    <div class="mt-auto p-4 space-y-2">
+      <button onclick="window.location.href='../settings/settings.html'"
+              class="w-full flex items-center gap-4 p-3 text-blue-400 hover:bg-blue-50 hover:text-blue-600 rounded-xl font-bold transition-all">
+        <i data-lucide="settings" class="w-5 h-5 shrink-0"></i>
+        <span class="sidebar-text">Settings</span>
+      </button>
+
+      <button onclick="showLogoutModal()" class="w-full flex items-center gap-4 p-3 text-red-400 hover:bg-red-50 hover:text-red-600 rounded-xl font-bold transition-all">
+  <i data-lucide="log-out" class="w-5 h-5 shrink-0"></i>
+  <span class="sidebar-text">Log Out</span>
+</button>
+    </div>
+
+    <div class="p-4 border-t border-slate-100">
+      <div class="flex items-center gap-3 p-2 bg-slate-50 rounded-xl overflow-hidden">
+        <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center shrink-0">
+          <i data-lucide="user" class="w-6 h-6"></i>
+        </div>
+
+        <div class="sidebar-text overflow-hidden min-w-0">
+          <p id="user-role" class="text-xs font-black text-slate-900 truncate">ADMINISTRATOR</p>
+          <p class="text-[10px] text-blue-600 font-bold uppercase truncate">Administrator</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="flex-1 flex flex-col min-w-0 overflow-y-auto custom-scroll">
+    <main class="px-4 sm:px-6 pb-6 max-w-8xl w-full mx-auto">
+
+      <!-- FEES TAB -->
+      <div id="tab-fees" class="p-2 sm:p-3 space-y-4 sm:space-y-5">
+        <header class="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-end">
+          <div class="min-w-0">
+            <h1 class="text-xl sm:text-2xl font-black text-slate-900">Fees Management</h1>
+            <p id="active-term" class="text-xs sm:text-sm text-slate-500 font-medium">Loading...</p>
+          </div>
+
+          <button onclick="openFeeEditor()"
+            class="px-3 py-2 sm:px-6 sm:py-3 bg-slate-900 text-white text-[10px] sm:text-xs font-black uppercase rounded-xl flex items-center justify-center gap-2 hover:bg-blue-600 transition-all w-full sm:w-auto">
+            <i data-lucide="plus" class="w-4 h-4"></i> Add New Fee
+          </button>
+        </header>
+
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <!-- ✅ Scroll container -->
+          <div class="fees-table-wrap custom-scroll">
+            <table class="fees-table w-full text-left">
+              <thead class="bg-slate-50 border-b border-slate-200">
+                <tr class="text-[10px] text-slate-400 uppercase tracking-widest">
+                  <th class="px-3 sm:px-6 py-3 sm:py-4">Fee Description</th>
+                  <th class="px-3 sm:px-6 py-3 sm:py-4">Amount</th>
+                  <th class="px-3 sm:px-6 py-3 sm:py-4">Role</th>
+                  <th class="px-3 sm:px-6 py-3 sm:py-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="fee-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- FEE EDITOR MODAL -->
+  <div id="fee-editor-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-5 sm:p-8">
+      <h3 id="fee-modal-title" class="text-lg sm:text-xl font-black text-slate-900 mb-5 sm:mb-6">Add New Fee</h3>
+      <input type="hidden" id="edit-fee-index">
+
+      <div class="space-y-3 sm:space-y-4">
+        <div>
+          <label class="text-[10px] font-black text-slate-400 uppercase mb-2 block">Fee Name</label>
+          <input
+            id="fee-name-input"
+            type="text"
+            placeholder="e.g. Graduation Fee"
+            class="w-full p-2.5 sm:p-3 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-600"
+          >
+        </div>
+
+        <div>
+          <label class="text-[10px] font-black text-slate-400 uppercase mb-2 block">Amount (₱)</label>
+          <input
+            id="fee-amount-input"
+            type="number"
+            placeholder="0.00"
+            step="0.01"
+            min="0"
+            class="w-full p-2.5 sm:p-3 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-600 font-mono"
+          >
+        </div>
+
+        <div>
+          <label class="text-[10px] font-black text-slate-400 uppercase mb-2 block">Role</label>
+          <select
+            id="fee-role-select"
+            class="w-full p-2.5 sm:p-3 text-sm bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-blue-600"
+          >
+            <option value="1">For Officer</option>
+            <option value="0">For Non-Officer</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mt-6 sm:mt-8 flex gap-3">
+        <button onclick="closeFeeEditor()" class="flex-1 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-slate-400 hover:text-slate-600 transition-colors">
+          CANCEL
+        </button>
+
+        <button onclick="startSaveFee()" class="flex-2 px-6 sm:px-8 py-2.5 sm:py-3 bg-blue-600 text-white font-black rounded-xl shadow-lg shadow-blue-200 hover:scale-[1.02] transition-all uppercase tracking-tight text-xs sm:text-sm">
+          SAVE FEE
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: INVALID INPUT -->
+  <div id="fee-error-modal" class="hidden fixed inset-0 z-[90] flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-5 sm:p-8">
+      <div class="flex items-start gap-4">
+        <span class="w-10 h-10 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </span>
+        <div class="min-w-0">
+          <h3 class="text-base sm:text-lg font-black text-slate-900 uppercase tracking-tight">Invalid</h3>
+          <p class="text-xs sm:text-sm text-slate-500 font-medium mt-2">
+            Please enter valid fee name and amount.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-6 sm:mt-8 flex justify-end">
+        <button onclick="hideModal('fee-error-modal')" class="px-5 sm:px-6 py-2.5 sm:py-3 bg-slate-900 text-white font-black rounded-xl text-[10px] sm:text-xs uppercase hover:bg-slate-800 transition-all">
+          OK
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM SAVE -->
+  <div id="fee-confirm-modal" class="hidden fixed inset-0 z-[95] flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl p-5 sm:p-8">
+      <div class="flex items-start gap-4">
+        <span class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+          <i data-lucide="help-circle" class="w-5 h-5"></i>
+        </span>
+        <div class="min-w-0">
+          <h3 class="text-base sm:text-lg font-black text-slate-900 uppercase tracking-tight">Confirm Save</h3>
+          <p class="text-xs sm:text-sm text-slate-500 font-medium mt-2">
+            Are you sure you want to save this fee?
+          </p>
+
+          <div class="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <p class="text-[10px] font-black text-slate-400 uppercase">Fee Name</p>
+            <p id="confirm-fee-name" class="text-xs sm:text-sm font-black text-slate-900 truncate">—</p>
+
+            <p class="text-[10px] font-black text-slate-400 uppercase mt-3">Amount</p>
+            <p id="confirm-fee-amount" class="text-xs sm:text-sm font-mono font-bold text-blue-600">—</p>
+
+            <p class="text-[10px] font-black text-slate-400 uppercase mt-3">Role</p>
+            <p id="confirm-fee-role" class="text-xs sm:text-sm font-black text-slate-700">—</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 sm:mt-8 flex gap-3">
+        <button onclick="hideModal('fee-confirm-modal')" class="flex-1 py-2.5 sm:py-3 text-[10px] sm:text-xs font-black text-slate-400 uppercase">
+          Cancel
+        </button>
+        <button onclick="confirmSaveFee()" class="flex-2 px-6 sm:px-8 py-2.5 sm:py-3 bg-blue-600 text-white font-black rounded-xl text-[10px] sm:text-xs uppercase shadow-lg hover:bg-blue-700 transition-all">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ✅ pre-init sidebar width (same as Dashboard) -->
+<script>
+  (function preInitSidebarState() {
+    const mobile = window.matchMedia("(max-width: 768px)").matches;
+    const sb = document.getElementById("sidebar");
+    if (!sb) return;
+
+    if (mobile) {
+      sb.classList.add("sidebar-collapsed");
+      sb.classList.remove("sidebar-expanded");
+    } else {
+      sb.classList.add("sidebar-expanded");
+      sb.classList.remove("sidebar-collapsed");
+    }
+  })();
+</script>
+
+<!-- Scripts -->
+<!-- global log_user helper -->
+<script src="../log_user.js"></script>
+<script src="add_fees.js"></script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    if (window.lucide) lucide.createIcons();
+  });
+
+  function showModal(id) {
+    const m = document.getElementById(id);
+    if (m) m.classList.remove("hidden");
+    if (window.lucide) lucide.createIcons();
+  }
+  function hideModal(id) {
+    const m = document.getElementById(id);
+    if (m) m.classList.add("hidden");
+  }
+
+  function startSaveFee() {
+    const name = document.getElementById("fee-name-input")?.value?.trim() || "";
+    const amountRaw = document.getElementById("fee-amount-input")?.value;
+    const amount = Number(amountRaw);
+    const roleVal = document.getElementById("fee-role-select")?.value ?? "0";
+    const roleText = roleVal === "1" ? "For Officer" : "For Non-Officer";
+
+    if (!name || !Number.isFinite(amount) || amount < 0) {
+      showModal("fee-error-modal");
+      return;
+    }
+
+    document.getElementById("confirm-fee-name").textContent = name;
+    document.getElementById("confirm-fee-amount").textContent = `₱ ${amount.toFixed(2)}`;
+    document.getElementById("confirm-fee-role").textContent = roleText;
+
+    showModal("fee-confirm-modal");
+  }
+
+  async function confirmSaveFee() {
+    hideModal("fee-confirm-modal");
+    try {
+      const result = (typeof saveFee === "function") ? saveFee() : null;
+      if (result && typeof result.then === "function") await result;
+    } catch (e) {
+      console.error("saveFee failed:", e);
+      showModal("fee-error-modal");
+    }
+  }
+</script>
+
+<!-- ✅ Sidebar controller: Dashboard-consistent (with DESKTOP toggle fix) -->
+<script>
+  function isMobile() {
+    return window.matchMedia("(max-width: 768px)").matches;
+  }
+
+  function showCollapsedHeader(show) {
+    const hCollapsed = document.getElementById("sidebar-header-collapsed");
+    const hExpanded = document.getElementById("sidebar-header-expanded");
+    if (!hCollapsed || !hExpanded) return;
+
+    if (show) {
+      hCollapsed.classList.remove("hidden");
+      hExpanded.classList.add("hidden");
+    } else {
+      hCollapsed.classList.add("hidden");
+      hExpanded.classList.remove("hidden");
+    }
+  }
+
+  function setBrandVisible(visible) {
+    const brand = document.getElementById("sidebar-brand");
+    if (!brand) return;
+    brand.classList.toggle("hidden", !visible);
+    if (visible) brand.classList.add("flex");
+  }
+
+  function setSidebarCollapsedUI() {
+    document.querySelectorAll(".sidebar-text").forEach(t => t.classList.add("hidden"));
+    setBrandVisible(false);
+
+    if (isMobile()) showCollapsedHeader(true);
+    else showCollapsedHeader(false);
+
+    const icon = document.getElementById("sidebar-toggle-icon");
+    if (icon) icon.setAttribute("data-lucide", "menu");
+
+    const iconCollapsed = document.getElementById("sidebar-toggle-icon-collapsed");
+    if (iconCollapsed) iconCollapsed.setAttribute("data-lucide", "menu");
+
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function setSidebarExpandedUI() {
+    document.querySelectorAll(".sidebar-text").forEach(t => t.classList.remove("hidden"));
+    setBrandVisible(true);
+    showCollapsedHeader(false);
+
+    const icon = document.getElementById("sidebar-toggle-icon");
+    if (icon) icon.setAttribute("data-lucide", "chevron-left");
+
+    if (window.lucide) lucide.createIcons();
+  }
+
+  function openSidebarMobile() {
+    const sb = document.getElementById("sidebar");
+    const bd = document.getElementById("sidebar-backdrop");
+    if (!sb || !bd) return;
+
+    sb.classList.add("sidebar-expanded");
+    sb.classList.remove("sidebar-collapsed");
+
+    bd.classList.remove("hidden");
+    document.body.classList.add("sidebar-open");
+
+    setSidebarExpandedUI();
+  }
+
+  function closeSidebarMobile() {
+    const sb = document.getElementById("sidebar");
+    const bd = document.getElementById("sidebar-backdrop");
+    if (!sb || !bd) return;
+
+    sb.classList.add("sidebar-collapsed");
+    sb.classList.remove("sidebar-expanded");
+
+    bd.classList.add("hidden");
+    document.body.classList.remove("sidebar-open");
+
+    setSidebarCollapsedUI();
+  }
+
+  function syncDesktopUIFromSidebarClass() {
+    const sb = document.getElementById("sidebar");
+    if (!sb) return;
+
+    const collapsed = sb.classList.contains("sidebar-collapsed");
+    if (collapsed) setSidebarCollapsedUI();
+    else setSidebarExpandedUI();
+  }
+  // expose so other scripts can use it safely
+  window.syncDesktopUIFromSidebarClass = syncDesktopUIFromSidebarClass;
+
+  function forceMobileCollapsed() {
+    const sb = document.getElementById("sidebar");
+    const bd = document.getElementById("sidebar-backdrop");
+    if (!sb || !bd) return;
+
+    sb.classList.add("sidebar-collapsed");
+    sb.classList.remove("sidebar-expanded");
+
+    bd.classList.add("hidden");
+    document.body.classList.remove("sidebar-open");
+
+    setSidebarCollapsedUI();
+  }
+
+  // ✅ Desktop toggle (fixed): toggle classes directly (no stale variables)
+  function __toggleSidebarDesktop() {
+    const sb = document.getElementById("sidebar");
+    if (!sb) return;
+
+    const isCollapsed = sb.classList.contains("sidebar-collapsed");
+
+    if (isCollapsed) {
+      sb.classList.add("sidebar-expanded");
+      sb.classList.remove("sidebar-collapsed");
+    } else {
+      sb.classList.add("sidebar-collapsed");
+      sb.classList.remove("sidebar-expanded");
+    }
+
+    syncDesktopUIFromSidebarClass();
+  }
+  window.__toggleSidebarDesktop = __toggleSidebarDesktop;
+
+  function toggleSidebar() {
+    const sb = document.getElementById("sidebar");
+    if (!sb) return;
+
+    if (isMobile()) {
+      const isCollapsed = sb.classList.contains("sidebar-collapsed");
+      if (isCollapsed) openSidebarMobile();
+      else closeSidebarMobile();
+      return;
+    }
+
+    // Desktop uses the desktop toggler
+    if (typeof window.__toggleSidebarDesktop === "function") {
+      window.__toggleSidebarDesktop();
+    } else {
+      // fallback
+      __toggleSidebarDesktop();
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    if (isMobile()) forceMobileCollapsed();
+    else syncDesktopUIFromSidebarClass();
+    if (window.lucide) lucide.createIcons();
+  });
+
+  window.addEventListener("resize", () => {
+    if (isMobile()) forceMobileCollapsed();
+    else syncDesktopUIFromSidebarClass();
+  });
+</script>
+<!-- CONFIRM LOG OUT MODAL -->
+<div id="logout-confirm-modal" class="hidden fixed inset-0 z-[200] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+  <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+    <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-red-100 text-red-700 flex items-center justify-center">
+          <i data-lucide="log-out" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="logout-title" class="text-lg font-black text-slate-900">
+            Confirm Log Out
+          </h3>
+          
+        </div>
+      </div>
+      <button onclick="hideLogoutConfirmModal()" class="text-slate-400 hover:text-slate-600">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+
+    <div class="p-6">
+      <p class="text-sm text-slate-700">Are you sure you want to log out?</p>
+    </div>
+
+    <div class="flex items-center justify-end p-4 border-t border-slate-100">
+      <button onclick="hideLogoutConfirmModal()" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:text-slate-800 hover:bg-slate-100 rounded-lg">
+        Cancel
+      </button>
+      <button onclick="confirmLogout()" class="ml-3 px-4 py-2 text-sm font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg">
+        Log Out
+      </button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Backup Management</title>
+  <link rel="stylesheet" href="backup.css" />
+
+  <style>
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .page-header-text h1 {
+      margin: 0 0 6px 0;
+    }
+
+    .page-header-text p {
+      margin: 0;
+    }
+
+    .logout-btn {
+      background: #dc2626;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .logout-btn:hover {
+      background: #b91c1c;
+    }
+
+    .logout-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+
+    .logout-modal.show {
+      display: flex;
+    }
+
+    .logout-modal-content {
+      width: 100%;
+      max-width: 400px;
+      background: #fff;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+      text-align: center;
+    }
+
+    .logout-modal-content h2 {
+      margin: 0 0 10px 0;
+      font-size: 22px;
+    }
+
+    .logout-modal-content p {
+      margin: 0 0 22px 0;
+      color: #555;
+    }
+
+    .logout-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .logout-actions button {
+      min-width: 110px;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cancel-btn {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .confirm-btn {
+      background: #dc2626;
+      color: white;
+    }
+
+    .confirm-btn:hover {
+      background: #b91c1c;
+    }
+  </style>
+</head>
+<body>
+  <div class="backup-page">
+    <div class="page-header">
+      <div class="page-header-text">
+        <h1>Backup Management</h1>
+        <p>Manage manual and automatic database backups for the system.</p>
+      </div>
+
+      <button id="logoutBtn" class="logout-btn" type="button">Logout</button>
+    </div>
+
+    <div class="backup-container">
+      <!-- Backup Settings -->
+      <section class="card">
+        <div class="card-header">
+          <h2>Backup Settings</h2>
+        </div>
+
+        <div class="card-body">
+          <div class="form-group">
+            <label for="autoBackup">Enable Automatic Backup</label>
+            <select id="autoBackup">
+              <option value="1">Enabled</option>
+              <option value="0">Disabled</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="frequency">Frequency</label>
+            <select id="frequency">
+              <option value="daily">Daily</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="backupTime">Backup Time</label>
+            <input type="time" id="backupTime" value="00:00" />
+          </div>
+
+          <div class="form-group">
+            <label for="keepFiles">Keep Last Backups</label>
+            <input type="number" id="keepFiles" min="1" value="30" />
+          </div>
+
+          <div class="form-group">
+            <label for="backupPath">Backup Folder</label>
+            <input type="text" id="backupPath" value="./backups" readonly />
+          </div>
+
+          <div class="button-group">
+            <button id="saveSettingsBtn" class="btn btn-primary">Save Settings</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Manual Backup -->
+      <section class="card">
+        <div class="card-header">
+          <h2>Manual Backup</h2>
+        </div>
+
+        <div class="card-body">
+          <p>Create a backup immediately and store it on the server.</p>
+          <button id="runBackupBtn" class="btn btn-success">Run Backup Now</button>
+          <p id="backupMessage" class="status-message"></p>
+        </div>
+      </section>
+
+      <!-- Backup History -->
+      <section class="card">
+        <div class="card-header">
+          <h2>Backup History</h2>
+        </div>
+
+        <div class="card-body">
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>File Name</th>
+                  <th>Date Created</th>
+                  <th>Size</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="backupTableBody">
+                <tr>
+                  <td colspan="5" class="empty-row">No backup records yet.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Logout Modal -->
+  <div id="logoutModal" class="logout-modal">
+    <div class="logout-modal-content">
+      <h2>Log Out?</h2>
+      <p>Are you sure you want to end your session?</p>
+
+      <div class="logout-actions">
+        <button type="button" class="cancel-btn" id="cancelLogoutBtn">Cancel</button>
+        <button type="button" class="confirm-btn" id="confirmLogoutBtn">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="backup.js"></script>
+  <script>
+    const logoutBtn = document.getElementById("logoutBtn");
+    const logoutModal = document.getElementById("logoutModal");
+    const cancelLogoutBtn = document.getElementById("cancelLogoutBtn");
+    const confirmLogoutBtn = document.getElementById("confirmLogoutBtn");
+
+    function openLogoutModal() {
+      logoutModal.classList.add("show");
+    }
+
+    function closeLogoutModal() {
+      logoutModal.classList.remove("show");
+    }
+
+    function doLogout() {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      localStorage.removeItem("userData");
+      localStorage.removeItem("authUser");
+      sessionStorage.clear();
+
+      window.location.href = "/backup_management/backup_login.html";
+    }
+
+    logoutBtn.addEventListener("click", openLogoutModal);
+    cancelLogoutBtn.addEventListener("click", closeLogoutModal);
+    confirmLogoutBtn.addEventListener("click", doLogout);
+
+    logoutModal.addEventListener("click", function (e) {
+      if (e.target === logoutModal) {
+        closeLogoutModal();
+      }
+    });
+  </script>
+</body>
+</html>

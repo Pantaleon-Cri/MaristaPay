@@ -1,0 +1,243 @@
+/* =========================
+   MaristaPay Dashboard CSS
+   (Trimmed: keeps ONLY styles that actually affect your HTML)
+   ========================= */
+
+/* Base */
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: #f8fafc;
+  overflow-x: hidden;
+}
+
+.mono { font-family: 'JetBrains Mono', monospace; }
+.hidden { display: none; }
+
+/* Custom scrollbar (used by .custom-scroll on sidebar + main + modal table area) */
+.custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+.custom-scroll::-webkit-scrollbar-track { background: transparent; }
+.custom-scroll::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+
+/* Backdrop (used by #full-list-modal via .modal-backdrop) */
+.modal-backdrop {
+  background-color: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(4px);
+}
+
+/* Sidebar widths (used by JS toggling) */
+.sidebar-expanded { width: 260px; }
+.sidebar-collapsed { width: 80px; }
+
+/* Active college card (used by JS class "college-card active") */
+.college-card.active {
+  border-color: rgb(37 99 235); /* blue-600 */
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+}
+
+/* Year selector dropdown (used by #year-dropdown + .year-dropdown/.show + .year-grid-item) */
+.year-dropdown {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  z-index: 50;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  margin-top: 8px;
+  padding: 8px;
+}
+.year-dropdown.show { display: block; }
+
+.year-grid-item {
+  padding: 12px;
+  text-align: center;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: #64748b;
+  transition: all 0.2s;
+}
+.year-grid-item:hover { background-color: #f1f5f9; color: #2563eb; }
+.year-grid-item.selected { background-color: #2563eb; color: white; }
+
+/* =========================
+   Responsive adjustments
+   ========================= */
+@media (max-width: 1024px) {
+  /* Your <main class="p-8 ..."> padding reduction */
+  main.p-8 { padding: 1.25rem; }
+}
+
+@media (max-width: 768px) {
+  body { font-size: 14px; }
+
+  /* Stack your filters section: <section class="... flex flex-wrap ..."> */
+  section.flex-wrap {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  /* You use these Tailwind classes in HTML, so we keep the escape selectors */
+  .flex-1.min-w-\[300px\],
+  .flex-1.min-w-\[240px\] {
+    min-width: 100% !important;
+  }
+
+  /* Force 2 columns for department grid on mobile */
+  #college-unit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  /* Modal sizing on mobile (targets: #full-list-modal > div) */
+  #full-list-modal > div {
+    max-width: 98vw;
+    height: 95vh;
+    border-radius: 1.5rem;
+  }
+
+  /* Modal header stacking (targets: #full-list-modal .p-8.border-b) */
+  #full-list-modal .p-8.border-b {
+    padding: 1rem;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  /* Search + Export + Close row (targets your exact Tailwind combo) */
+  #full-list-modal .flex.items-center.gap-2.shrink-0 {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 0.5rem;
+  }
+
+  #student-search { width: 100% !important; }
+
+  /* Modal table padding area */
+  #full-list-modal .p-8.pt-0 { padding: 0 1rem; }
+
+  /* Reduce font size in table on mobile */
+  #modal-table-body, thead tr { font-size: 12px; }
+
+  /* Horizontal scrolling for modal table container (your container is .flex-1.overflow-y-auto.custom-scroll.relative) */
+  #full-list-modal .flex-1.overflow-y-auto.custom-scroll.relative {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Force table min width so it scrolls horizontally */
+  #full-list-modal table { min-width: 600px; }
+
+  /* Sticky header while horizontal scrolling */
+  #full-list-modal thead {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+
+  /* Mobile sidebar expanded becomes full screen overlay */
+  .sidebar-expanded {
+    width: 100vw !important;
+    position: fixed !important;
+    left: 0;
+    top: 0;
+    height: 100vh;
+    z-index: 100;
+  }
+
+  body.sidebar-open { overflow: hidden; }
+
+  .sidebar-text { font-size: 1.1rem !important; }
+
+  #sidebar button { padding: 1rem; }
+
+  /* Year grid touch targets */
+  .year-grid-item {
+    padding: 16px;
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  /* Hide the 4th column in preview table on very small screens */
+  th:nth-child(4), td:nth-child(4) { display: none; }
+
+  #show-all-btn {
+    padding: 0.5rem 0.75rem;
+    font-size: 9px;
+  }
+}
+
+/* Optional: horizontal scrollbar styling for modal table container */
+#full-list-modal .flex-1.overflow-y-auto.custom-scroll.relative::-webkit-scrollbar { height: 5px; }
+#full-list-modal .flex-1.overflow-y-auto.custom-scroll.relative::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+/* ============ RESPONSIVE YEAR DROPDOWN ============ */
+@media (max-width: 768px) {
+  /* container spacing */
+  #year-dropdown {
+    width: 100%;
+  }
+
+  /* make title slightly smaller */
+  #year-dropdown span {
+    font-size: 9px !important;
+    letter-spacing: 0.08em !important;
+  }
+
+  /* responsive grid */
+  .year-grid-responsive {
+    grid-template-columns: repeat(2, 1fr) !important; /* 2 columns on mobile */
+    gap: 8px !important;
+  }
+
+  /* if you style year buttons somewhere, this helps tap size */
+  .year-grid-responsive button {
+    min-height: 44px;      /* good for touch */
+    font-size: 12px;
+    border-radius: 12px;
+  }
+}
+
+/* extra small phones */
+@media (max-width: 420px) {
+  .year-grid-responsive {
+    grid-template-columns: 1fr !important; /* single column on tiny screens */
+  }
+}
+/* ============ RESPONSIVE SEMESTER SELECT ============ */
+@media (max-width: 768px) {
+  /* remove width lock so it can shrink */
+  .semester-field {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  /* smaller label */
+  .semester-field label {
+    font-size: 9px !important;
+    letter-spacing: 0.08em !important;
+    margin-bottom: 6px !important;
+  }
+
+  /* smaller + touch-friendly select */
+  #semester-select {
+    padding: 10px 12px !important;
+    font-size: 12px !important;
+    border-radius: 12px !important;
+  }
+}
+
+/* extra small phones */
+@media (max-width: 420px) {
+  #semester-select {
+    padding: 9px 10px !important;
+    font-size: 11px !important;
+  }
+}
